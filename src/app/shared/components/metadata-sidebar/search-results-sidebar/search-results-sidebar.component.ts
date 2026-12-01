@@ -13,11 +13,12 @@ import { RecordItem, searchDocumentToRecordItem } from '../../record-item/record
 import { Metadata } from '../../../models/metadata.model';
 import {PaginatorInfoComponent} from '../../paginator-info/paginator-info.component';
 import {AppResultsViewType} from '../../../../modules/settings/settings.model';
+import { CdkTooltipDirective } from '../../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
     selector: 'app-search-results-sidebar',
     standalone: true,
-  imports: [
+  imports: [CdkTooltipDirective, 
     CommonModule,
     PaginatorComponent,
     TranslatePipe,

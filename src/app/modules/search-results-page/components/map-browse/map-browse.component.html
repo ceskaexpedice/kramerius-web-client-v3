@@ -50,10 +50,10 @@
 
       <!-- Zoom controls -->
       <div class="map-browse__zoom-controls" *ngIf="mapReady">
-        <button class="primary icon-button square-button" (click)="zoomIn()" [title]="'zoom-in' | translate">
+        <button class="primary icon-button square-button" (click)="zoomIn()" [appCdkTooltip]="'viewer-controls.zoom-in' | translate" [attr.aria-label]="'viewer-controls.zoom-in' | translate">
           <i class="icon-add"></i>
         </button>
-        <button class="primary icon-button square-button" (click)="zoomOut()" [title]="'zoom-out' | translate">
+        <button class="primary icon-button square-button" (click)="zoomOut()" [appCdkTooltip]="'viewer-controls.zoom-out' | translate" [attr.aria-label]="'viewer-controls.zoom-out' | translate">
           <i class="icon-minus"></i>
         </button>
       </div>

@@ -28,6 +28,7 @@ import { AdvancedSearchIndicatorComponent } from '../advanced-search-indicator/a
 import { BreakpointService } from '../../../../shared/services/breakpoint.service';
 import { FixedPanelComponent } from '../../../../shared/components/fixed-panel/fixed-panel.component';
 import { FormatNumberPipe } from '../../../../shared/pipes/format-number.pipe';
+import { CdkTooltipDirective } from '../../../../shared/directives/cdk-tooltip/cdk-tooltip.directive';
 
 const EARTH_RADIUS = 6378137;
 
@@ -41,7 +42,7 @@ function lonLatToMercator(lon: number, lat: number): [number, number] {
 @Component({
   selector: 'app-map-browse',
   standalone: true,
-  imports: [
+  imports: [CdkTooltipDirective, 
     GoogleMapsModule,
     AsyncPipe,
     NgIf,

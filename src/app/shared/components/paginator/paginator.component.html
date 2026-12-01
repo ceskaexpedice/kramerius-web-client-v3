@@ -10,13 +10,13 @@
 
         <!-- Left Ellipsis (Jump Backward) -->
         <button *ngIf="p === -1" class="ellipsis-button" (click)="jump(-5)"
-          [attr.aria-label]="'paginator-jump-backward' | translate" [title]="'paginator-jump-backward' | translate">
+          [attr.aria-label]="'paginator-jump-backward' | translate" [appCdkTooltip]="'paginator-jump-backward' | translate">
           ...
         </button>
 
         <!-- Right Ellipsis (Jump Forward) -->
         <button *ngIf="p === -2" class="ellipsis-button" (click)="jump(5)"
-          [attr.aria-label]="'paginator-jump-forward' | translate" [title]="'paginator-jump-forward' | translate">
+          [attr.aria-label]="'paginator-jump-forward' | translate" [appCdkTooltip]="'paginator-jump-forward' | translate">
           ...
         </button>
 

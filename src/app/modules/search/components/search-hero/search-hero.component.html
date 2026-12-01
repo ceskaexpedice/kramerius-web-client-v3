@@ -24,7 +24,6 @@
 
     <div class="search-row--actions" *ngIf="!breakpointService.isMobile()">
       <button class="primary"
-              aria-label="{{'submit-search' | translate}}"
               (click)="searchService.onSearch(searchService.searchTerm())">
         {{'enter--submit-search' | translate}}
       </button>

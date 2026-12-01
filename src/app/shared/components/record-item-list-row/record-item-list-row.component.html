@@ -35,7 +35,7 @@
 
         <ng-container *ngIf="recordHandler.isRecordLocked(record.containsLicenses || record.licenses || [])">
           <div class="record-item-card__image-lock-overlay">
-            <button class="button secondary rounded icon-button" [attr.aria-label]="'document-locked--button'">
+            <button class="button secondary rounded icon-button" [attr.aria-label]="'document-locked--button' | translate">
               <i class="icon-lock-1"></i>
             </button>
           </div>
