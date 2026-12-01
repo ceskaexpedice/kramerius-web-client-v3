@@ -35,6 +35,13 @@
     }
   </div>
 
+  @if (userService.isLoggedIn && disabledReason; as reason) {
+    <p class="ai-actions__note">
+      <i class="icon-info" aria-hidden="true"></i>
+      <span>{{ 'ai.disabled-' + reason | translate }}</span>
+    </p>
+  }
+
   @if (!userService.isLoggedIn) {
     <div class="ai-actions__login">
       <i class="icon-lock ai-actions__login-icon" aria-hidden="true"></i>

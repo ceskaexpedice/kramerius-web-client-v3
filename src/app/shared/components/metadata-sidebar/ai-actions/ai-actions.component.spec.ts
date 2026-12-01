@@ -6,8 +6,7 @@ import { AiPanelService } from '../../../services/ai-panel.service';
 import { DetailViewService } from '../../../../modules/detail-view-page/services/detail-view.service';
 import { UserService } from '../../../services/user.service';
 import { SettingsService } from '../../../../modules/settings/settings.service';
-import { DocumentInfoService } from '../../../services/document-info.service';
-import { ConfigService } from '../../../../core/config/config.service';
+import { DocumentInfoService, DocumentInfoState } from '../../../services/document-info.service';
 import { IIIFViewerService } from '../../../services/iiif-viewer.service';
 
 /**
@@ -17,24 +16,25 @@ import { IIIFViewerService } from '../../../services/iiif-viewer.service';
  * was available all along — the NKP copy of a CDK document being a real case.
  */
 describe('AiActionsComponent OCR availability', () => {
-  function setup(ocr: { alto: boolean; text: boolean }, textAllowed = true) {
+  function setup(
+    ocr: { alto: boolean; text: boolean },
+    textAllowed = true,
+    state: DocumentInfoState = 'LOADED',
+    accessible = true,
+  ) {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         { provide: TtsService, useValue: {} },
         { provide: AiPanelService, useValue: {} },
-        { provide: DetailViewService, useValue: {} },
+        { provide: DetailViewService, useValue: { document: { licences: [] }, isActionAllowed: (a: string) => a !== 'text' || textAllowed } },
         { provide: UserService, useValue: { isLoggedIn: true } },
         { provide: SettingsService, useValue: {} },
         { provide: AuthService, useValue: { startLogin: () => {} } },
         { provide: IIIFViewerService, useValue: { getSelectedRegion: () => null } },
         {
           provide: DocumentInfoService,
-          useValue: { hasAlto: () => ocr.alto, hasOcrText: () => ocr.text, getRuntimeLicenses: () => [] },
-        },
-        {
-          provide: ConfigService,
-          useValue: { getLicenseConfig: () => ({ actions: { text: textAllowed } }) },
+          useValue: { hasAlto: () => ocr.alto, hasOcrText: () => ocr.text, state: () => state, canAccessDocument: () => accessible },
         },
       ],
     });
@@ -42,7 +42,9 @@ describe('AiActionsComponent OCR availability', () => {
   }
 
   it('enables the actions when the page has ALTO', () => {
-    expect(setup({ alto: true, text: true }).actionsDisabled).toBe(false);
+    const c = setup({ alto: true, text: true });
+    expect(c.actionsDisabled).toBe(false);
+    expect(c.disabledReason).toBeNull();
   });
 
   it('enables the actions on a page with OCR text but no ALTO', () => {
@@ -50,13 +52,30 @@ describe('AiActionsComponent OCR availability', () => {
   });
 
   it('disables the actions when the page has no OCR at all', () => {
-    expect(setup({ alto: false, text: false }).actionsDisabled).toBe(true);
+    const c = setup({ alto: false, text: false });
+    expect(c.actionsDisabled).toBe(true);
+    expect(c.disabledReason).toBe('no-text');
   });
 
-  it('still defers to the licence when text is forbidden', () => {
+  it('defers to the shared licence gate when text is forbidden', () => {
     const c = setup({ alto: true, text: true }, false);
-    // getRuntimeLicenses() returns [] above, so give it one to evaluate.
-    (c as any).documentInfoService.getRuntimeLicenses = () => ['dnnto'];
     expect(c.actionsDisabled).toBe(true);
+    expect(c.disabledReason).toBe('license');
+  });
+
+  it('explains a page info that failed to load', () => {
+    expect(setup({ alto: false, text: false }, true, 'ERROR').disabledReason).toBe('unavailable');
+  });
+
+  it('shows no reason while the page info is loading', () => {
+    const c = setup({ alto: false, text: false }, true, 'LOADING');
+    expect(c.actionsDisabled).toBe(true);
+    expect(c.disabledReason).toBeNull();
+  });
+
+  it('disables the actions on a page the reader cannot open', () => {
+    const c = setup({ alto: true, text: true }, true, 'LOADED', false);
+    expect(c.actionsDisabled).toBe(true);
+    expect(c.disabledReason).toBe('no-access');
   });
 });

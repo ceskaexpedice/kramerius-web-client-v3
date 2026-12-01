@@ -6,11 +6,12 @@ import { DetailViewService } from '../../../../modules/detail-view-page/services
 import { UserService } from '../../../services/user.service';
 import { SettingsService } from '../../../../modules/settings/settings.service';
 import { DocumentInfoService } from '../../../services/document-info.service';
-import { ConfigService } from '../../../../core/config/config.service';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { IIIFViewerService } from '../../../services/iiif-viewer.service';
 import { TextRegion } from '../../../services/alto.service';
 import { CdkTooltipDirective } from '../../../directives/cdk-tooltip';
+
+export type AiDisabledReason = 'no-access' | 'license' | 'no-text' | 'unavailable';
 
 @Component({
   selector: 'app-ai-actions',
@@ -28,7 +29,6 @@ export class AiActionsComponent {
   private authService = inject(AuthService);
   private settingsService = inject(SettingsService);
   documentInfoService = inject(DocumentInfoService);
-  private configService = inject(ConfigService);
   private iiifViewerService = inject(IIIFViewerService);
 
   /**
@@ -48,19 +48,46 @@ export class AiActionsComponent {
     return this.documentInfoService.hasAlto() || this.documentInfoService.hasOcrText();
   }
 
+  /**
+   * Whether the licences allow working with the page's text.
+   *
+   * Goes through `DetailViewService.isActionAllowed`, the same gate as text
+   * selection, copying and the text export. The component used to keep its own
+   * rule ("some licence must have `text: true`"), under which a licence id
+   * missing from `config-licenses.json` denied the AI actions on a page the rest
+   * of the detail treated as open.
+   */
   get textActionAllowed(): boolean {
-    const licenses = this.documentInfoService.getRuntimeLicenses();
-    if (!licenses || licenses.length === 0) {
-      return true;
-    }
-    return licenses.some(licenseId => {
-      const config = this.configService.getLicenseConfig(licenseId);
-      return config?.actions?.text === true;
-    });
+    return this.detailViewService.isActionAllowed('text');
+  }
+
+  /**
+   * Whether the reader may see the page at all — the same condition that puts
+   * the access-denied screen in place of the viewer. A page that is not served
+   * has an empty `providedByLicenses`, so the licence gate falls back to the
+   * static licences, and a licence missing from the config denies nothing: the
+   * actions stayed on next to "you do not have access".
+   */
+  get pageAccessible(): boolean {
+    return this.documentInfoService.canAccessDocument(this.detailViewService.document?.licences);
   }
 
   get actionsDisabled(): boolean {
-    return !this.textAvailable || !this.textActionAllowed;
+    return !this.pageAccessible || !this.textAvailable || !this.textActionAllowed;
+  }
+
+  /**
+   * Why the actions are off, for the note under them. `null` while there is
+   * nothing to explain: the actions are on, or the page info is still loading.
+   */
+  get disabledReason(): AiDisabledReason | null {
+    if (this.documentInfoService.state() === 'LOADED' && !this.pageAccessible) return 'no-access';
+    if (!this.textActionAllowed) return 'license';
+    if (this.textAvailable) return null;
+    const state = this.documentInfoService.state();
+    if (state === 'ERROR') return 'unavailable';
+    if (state !== 'LOADED') return null;
+    return 'no-text';
   }
 
   openReadingSettings(event: Event): void {

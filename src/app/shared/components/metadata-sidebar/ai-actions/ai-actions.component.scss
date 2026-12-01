@@ -83,6 +83,22 @@
     }
   }
 
+  &__note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-x2);
+    margin: 0;
+    padding: var(--spacing-x2) var(--spacing-x3) var(--spacing-x3);
+    font-size: var(--font-size-small);
+    line-height: var(--line-height-1);
+    color: var(--color-text-light);
+
+    i {
+      flex-shrink: 0;
+      font-size: var(--font-size-large);
+    }
+  }
+
   &__fade {
     position: absolute;
     bottom: 0;
