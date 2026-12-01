@@ -359,3 +359,32 @@ describe('SolrService document-type collection fq', () => {
     expect(fq).toEqual(['{!tag=root.model}root.model:"monograph"']);
   });
 });
+
+describe('SolrService page text guard', () => {
+  let service: SolrService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    service = TestBed.inject(SolrService);
+  });
+
+  const build = (query: string, includePage: boolean, pidScopeExact = false) =>
+    (service as any).buildQParam(query, undefined, false, includePage, false, null, null, true, true, [], pidScopeExact);
+
+  it('requires an OCR match for pages when pages are searched', () => {
+    const q = build('hájek', true);
+    expect(q).toContain('filter((*:* -model:page) OR text_ocr:(hájek) OR text_ocr:(hajek))');
+  });
+
+  it('keeps phrase/wildcard queries in the guard', () => {
+    expect(build('"karel hájek"', true)).toContain('filter((*:* -model:page) OR text_ocr:("karel hájek"))');
+    expect(build('Háj* Kar*', true)).toContain('filter((*:* -model:page) OR text_ocr:(Háj* AND Kar*))');
+  });
+
+  it('adds no guard without pages, without a query, for a leading NOT or an exact pid scope', () => {
+    expect(build('hájek', false)).not.toContain('filter(');
+    expect(build('', true)).not.toContain('filter(');
+    expect(build('NOT hájek', true)).not.toContain('filter(');
+    expect(build('hájek', true, true)).not.toContain('filter(');
+  });
+});

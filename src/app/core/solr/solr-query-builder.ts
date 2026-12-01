@@ -386,4 +386,45 @@ export class SolrQueryBuilder {
     return `(${queryParts.join(' OR ')})`;
   }
 
+  /**
+   * Restricts page hits to pages whose OCR text matches the query.
+   *
+   * Pages inherit their title's metadata (authors, keywords, …), so the metadata
+   * part of buildSearchClause also matches every page of a matching title. Opening
+   * such a page with ?fulltext= then finds nothing in its text. Wrapped in
+   * filter() so it doesn't change scores. Returns null when no guard applies
+   * (empty query, leading NOT).
+   */
+  static buildPageTextGuard(query: string): string | null {
+    if (!query?.trim()) {
+      return null;
+    }
+
+    let ocrParts: string[];
+    if (this.hasSpecialOperators(query)) {
+      if (/^\s*NOT\b/i.test(query)) {
+        return null;
+      }
+      const hasExplicitBooleans = /\b(AND|OR|NOT)\b/.test(query) || /"[^"]+"/.test(query);
+      const normalizedQuery = !hasExplicitBooleans
+        ? query.trim().split(/\s+/).join(' AND ')
+        : query;
+      ocrParts = [`text_ocr:(${normalizedQuery})`];
+    } else {
+      const terms = this.sanitizeSearchTerms(query).split(/\s+/).filter(t => t.length > 0);
+      if (terms.length === 0) {
+        return null;
+      }
+      const lowerTerms = terms.map(t => t.toLowerCase());
+      const q = lowerTerms.join(' AND ');
+      const qAscii = lowerTerms.map(t => this.removeDiacritics(t)).join(' AND ');
+      ocrParts = [`text_ocr:(${q})`];
+      if (q !== qAscii) {
+        ocrParts.push(`text_ocr:(${qAscii})`);
+      }
+    }
+
+    return `filter((*:* -model:page) OR ${ocrParts.join(' OR ')})`;
+  }
+
 }

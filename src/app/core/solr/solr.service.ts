@@ -273,6 +273,15 @@ export class SolrService {
       parts.push('*:*');
     }
 
+    // Pages match only by their own text, not by metadata inherited from the title.
+    // Skipped for an exact pid scope, where saved items are listed as they are.
+    if (includePage && !pidScopeExact) {
+      const pageGuard = SolrQueryBuilder.buildPageTextGuard(query);
+      if (pageGuard) {
+        parts.push(pageGuard);
+      }
+    }
+
     // Add boosted model query for proper ranking. Skipped for an exact pid scope:
     // the docs are explicitly enumerated (old client's folder listing has no model
     // clause), and the AND-ed model list would drop saved items of other models.
@@ -592,9 +601,10 @@ export class SolrService {
     const q = [
       `root.pid:${escapedRoot}`,
       SolrQueryBuilder.buildSearchClause(query),
+      SolrQueryBuilder.buildPageTextGuard(query),
       // Boost units (title matches) over individual pages, like the periodical search.
       `(model:${DocumentTypeEnum.monographunit}^2 OR model:${DocumentTypeEnum.page}^0.001)`
-    ].join(' AND ');
+    ].filter(Boolean).join(' AND ');
 
     let params = this.createHttpParams(paramsObject).set('q', q);
     this.buildFqParams(filters, facetOperators).forEach(fq => params = params.append('fq', fq));
