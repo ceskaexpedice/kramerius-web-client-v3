@@ -5,7 +5,7 @@
       {{ config.title | translate }}
       <span *ngIf="config.subtitle" class="dialog-subtitle">{{ config.subtitle | translate }}</span>
     </span>
-    <button class="button link tertiary icon-button close-button" (click)="onClose()">
+    <button [attr.aria-label]="'close' | translate" class="button link tertiary icon-button close-button" (click)="onClose()">
       <i class="icon-close"></i>
     </button>
   </h2>
@@ -16,20 +16,20 @@
       {{ config.title | translate }}
       <span *ngIf="config.subtitle" class="dialog-subtitle">{{ config.subtitle | translate }}</span>
     </span>
-    <button class="button link tertiary icon-button close-button" (click)="onClose()">
+    <button [attr.aria-label]="'close' | translate" class="button link tertiary icon-button close-button" (click)="onClose()">
       <i class="icon-close"></i>
     </button>
   </h2>
 
   <!-- Mobile Header - Content View (only on mobile when showing content) -->
   <h2 class="mobile-header mobile-content-header" *ngIf="isMobile() && showMobileContent()">
-    <button class="button link tertiary icon-button back-button" (click)="goBackToSidebar()">
+    <button [attr.aria-label]="'go-back--arialabel' | translate" class="button link tertiary icon-button back-button" (click)="goBackToSidebar()">
       <i class="icon-arrow-left-1"></i>
     </button>
     <span class="dialog-title">
       {{ getActiveSectionLabel() | translate }}
     </span>
-    <button class="button link tertiary icon-button close-button" (click)="onClose()">
+    <button [attr.aria-label]="'close' | translate" class="button link tertiary icon-button close-button" (click)="onClose()">
       <i class="icon-close"></i>
     </button>
   </h2>

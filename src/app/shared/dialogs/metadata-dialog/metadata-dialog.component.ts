@@ -17,10 +17,11 @@ import { visibleMetadataTabs, MetadataTabScope } from './metadata-dialog-tabs';
 import { DetailViewService } from '../../../modules/detail-view-page/services/detail-view.service';
 
 import hljs from '../../utils/hljs';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
     selector: 'app-metadata-dialog',
-    imports: [
+    imports: [TranslatePipe, 
         TabsComponent,
         TabItemComponent,
         DocumentHierarchySelectorComponent,
