@@ -4,7 +4,7 @@
 @if (!hideToggleButton && (breakpointService.isMobile() || (!breakpointService.sidebarVisible() && !breakpointService.isVisible()))) {
 <button class="sidebar-toggle-btn" [class.left]="toggleButtonPosition === 'left'"
   [class.sidebar-toggle-btn--hidden]="breakpointService.isMobile() && fixedPanel.anyOpen()"
-  (click)="breakpointService.toggleSidebar()" [attr.aria-label]="openLabelKey | translate">
+  (click)="breakpointService.toggleSidebar()" [attr.aria-label]="openLabelKey | translate" [appCdkTooltip]="openLabelKey | translate">
   <i [class]="toggleButtonIcon" aria-hidden="true"></i>
 </button>
 }
@@ -57,7 +57,7 @@
        (GitHub issue #177). -->
   @if (isOverlay() && breakpointService.isVisible() && !hideMobileTitle) {
   <button class="sidebar-close-btn"
-    (click)="breakpointService.toggleSidebar()" [attr.aria-label]="closeLabelKey | translate">
+    (click)="breakpointService.toggleSidebar()" [attr.aria-label]="closeLabelKey | translate" [appCdkTooltip]="closeLabelKey | translate">
     <i class="icon-close" aria-hidden="true"></i>
   </button>
   }

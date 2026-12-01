@@ -27,6 +27,7 @@ import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, MAT_NATIVE_DATE_FORMATS
 import { Platform } from '@angular/cdk/platform';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { uiZoom } from '../../utils/ui-zoom';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 export interface DatePickerOutput {
   dateFrom: Date;
@@ -42,7 +43,7 @@ class MondayFirstNativeDateAdapter extends NativeDateAdapter {
 
 @Component({
   selector: 'app-date-picker',
-  imports: [
+  imports: [CdkTooltipDirective, 
     TranslatePipe,
     LowerCasePipe,
     MatCalendar,

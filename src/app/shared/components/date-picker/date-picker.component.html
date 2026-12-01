@@ -53,7 +53,7 @@
 
           @if (!showDualCalendarMode) {
             <button (click)="toggleOpenPopupCalendar()" class="button icon-button transparent"
-              [attr.aria-label]="'close' | translate">
+              [attr.aria-label]="'close' | translate" [appCdkTooltip]="'close' | translate">
               <i class="icon-close" aria-hidden="true"></i>
             </button>
           }
@@ -63,7 +63,7 @@
         @if (showDualCalendarMode) {
           <div class="right-controls">
             <button (click)="toggleOpenPopupCalendar()" class="button icon-button transparent"
-              [attr.aria-label]="'close' | translate">
+              [attr.aria-label]="'close' | translate" [appCdkTooltip]="'close' | translate">
               <i class="icon-close" aria-hidden="true"></i>
             </button>
           </div>

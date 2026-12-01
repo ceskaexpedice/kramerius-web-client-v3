@@ -173,7 +173,7 @@
       <span class="label">{{ 'article' | translate }}</span>
       <button class="toggle-btn" (click)="toggleArticle()"
               [attr.aria-expanded]="articleExpanded()"
-              [attr.aria-label]="(articleExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate">
+              [attr.aria-label]="(articleExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate" [appCdkTooltip]="(articleExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate">
         <i [class]="articleExpanded() ? 'icon-minus-square' : 'icon-add-square'" aria-hidden="true"></i>
       </button>
     </div>
@@ -226,7 +226,7 @@
       <span class="label">{{ 'track--label' | translate }}</span>
       <button class="toggle-btn" (click)="toggleTrack()"
               [attr.aria-expanded]="trackExpanded()"
-              [attr.aria-label]="(trackExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate">
+              [attr.aria-label]="(trackExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate" [appCdkTooltip]="(trackExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate">
         <i [class]="trackExpanded() ? 'icon-minus-square' : 'icon-add-square'" aria-hidden="true"></i>
       </button>
     </div>
@@ -331,7 +331,7 @@
     @if (!hasChildTitle) {
       <button class="toggle-btn toggle-btn--standalone" (click)="toggleChild()"
               [attr.aria-expanded]="childExpanded()"
-              [attr.aria-label]="(childExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate">
+              [attr.aria-label]="(childExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate" [appCdkTooltip]="(childExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate">
         <i [class]="childExpanded() ? 'icon-minus-square' : 'icon-add-square'" aria-hidden="true"></i>
       </button>
     }
@@ -341,7 +341,7 @@
           <span class="label">{{ childHeading }}</span>
           <button class="toggle-btn" (click)="toggleChild()"
                   [attr.aria-expanded]="childExpanded()"
-                  [attr.aria-label]="(childExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate">
+                  [attr.aria-label]="(childExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate" [appCdkTooltip]="(childExpanded() ? 'collapse--arialabel' : 'expand--arialabel') | translate">
             <i [class]="childExpanded() ? 'icon-minus-square' : 'icon-add-square'" aria-hidden="true"></i>
           </button>
         </div>

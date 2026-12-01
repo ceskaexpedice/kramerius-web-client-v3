@@ -30,12 +30,12 @@
 
     <div class="actions">
       <button class="icon-button" [ngClass]="compact ? 'transparent' : 'rounded light'" (click)="remove($event)"
-              [attr.aria-label]="'delete' | translate">
+              [attr.aria-label]="'delete' | translate" [appCdkTooltip]="'delete' | translate">
         <i class="icon-trash" aria-hidden="true"></i>
       </button>
       <button class="icon-button" [ngClass]="compact ? 'transparent' : 'rounded light'"
               [class.favorited]="isItemFavorited$ | async"
-              [attr.aria-label]="((isItemFavorited$ | async) ? 'remove-from-favorites' : 'add-to-favorites') | translate"
+              [attr.aria-label]="((isItemFavorited$ | async) ? 'remove-from-favorites' : 'add-to-favorites') | translate" [appCdkTooltip]="((isItemFavorited$ | async) ? 'remove-from-favorites' : 'add-to-favorites') | translate"
               (click)="toggleFavorite($event)">
         <i [ngClass]="(isItemFavorited$ | async) ? 'icon-heart-filled' : 'icon-heart'" aria-hidden="true"></i>
       </button>

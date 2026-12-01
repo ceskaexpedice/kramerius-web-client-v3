@@ -7,10 +7,11 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { customDefinedFacetsEnum, facetKeysEnum } from '../../../modules/search-results-page/const/facets';
 import { ConfigLabelPipe } from '../../pipes/config-label.pipe';
 import { NamespacedTranslatePipe } from '../../pipes/namespaced-translate.pipe';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-selected-tags',
-  imports: [
+  imports: [CdkTooltipDirective, 
     NgIf,
     MatChip,
     NgForOf,

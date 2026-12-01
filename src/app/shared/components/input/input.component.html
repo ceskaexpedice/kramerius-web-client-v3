@@ -127,7 +127,7 @@
         *ngIf="showMicButtonActual"
         type="button"
         (click)="toggleDictation()"
-        [attr.aria-label]="'voice-input' | translate"
+        [attr.aria-label]="'voice-input' | translate" [appCdkTooltip]="'voice-input' | translate"
       >
         <i class="icon-microphone-2 input--icon"></i>
       </button>
@@ -137,7 +137,7 @@
         *ngIf="showClear"
         type="button"
         (mousedown)="clearInput($event)"
-        [attr.aria-label]="'clear-input' | translate"
+        [attr.aria-label]="'clear-input' | translate" [appCdkTooltip]="'clear-input' | translate"
       >
         <i class="icon-close input--icon"></i>
       </button>
@@ -146,7 +146,7 @@
         class="icon-button button link tertiary"
         *ngIf="showHelpButton"
         type="button"
-        [attr.aria-label]="'help' | translate"
+        [attr.aria-label]="'help' | translate" [appCdkTooltip]="'help' | translate"
       >
         <i class="icon-question input--icon"></i>
       </button>
@@ -157,7 +157,7 @@
     *ngIf="showSubmitButton"
     type="button"
     class="icon-button submit-btn"
-    [attr.aria-label]="'submit' | translate"
+    [attr.aria-label]="'search' | translate" [appCdkTooltip]="'search' | translate"
     (click)="onSubmitClick()">
     <i class="{{submitIcon}}"></i>
   </button>

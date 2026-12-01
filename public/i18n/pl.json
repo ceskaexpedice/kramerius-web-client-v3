@@ -899,5 +899,11 @@
   "saved-lists--empty-cta": "Przeglądaj bibliotekę",
   "metadata--show-all-items": "Pokaż wszystko ({{count}})",
   "metadata--show-full-text": "Pokaż całość",
-  "metadata--show-less": "Pokaż mniej"
+  "metadata--show-less": "Pokaż mniej",
+  "previous-occurrence": "Poprzednie wystąpienie",
+  "next-occurrence": "Następne wystąpienie",
+  "advanced-search--clear": "Wyczyść wyszukiwanie zaawansowane",
+  "playback-volume": "Głośność",
+  "tts-preview-voice": "Odtwórz próbkę",
+  "admin-mode--close": "Zakończ tryb wyboru"
 }

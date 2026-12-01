@@ -5,10 +5,11 @@ import { Observable } from 'rxjs';
 import { AdvancedSearchService } from '../../../../shared/services/advanced-search.service';
 import { SearchService } from '../../../../shared/services/search.service';
 import { ENVIRONMENT } from '../../../../app.config';
+import { CdkTooltipDirective } from '../../../../shared/directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-advanced-search-indicator',
-  imports: [
+  imports: [CdkTooltipDirective, 
     NgForOf,
     NgIf,
     TranslatePipe,

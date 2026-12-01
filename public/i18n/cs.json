@@ -901,5 +901,11 @@
   "saved-lists--empty-cta": "Procházet knihovnu",
   "metadata--show-all-items": "Zobrazit vše ({{count}})",
   "metadata--show-full-text": "Zobrazit celé",
-  "metadata--show-less": "Zobrazit méně"
+  "metadata--show-less": "Zobrazit méně",
+  "previous-occurrence": "Předchozí výskyt",
+  "next-occurrence": "Další výskyt",
+  "advanced-search--clear": "Zrušit pokročilé hledání",
+  "playback-volume": "Hlasitost",
+  "tts-preview-voice": "Přehrát ukázku",
+  "admin-mode--close": "Ukončit režim výběru"
 }

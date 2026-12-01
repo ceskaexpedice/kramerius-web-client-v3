@@ -2,10 +2,11 @@ import { Component, ElementRef, Input, ViewChild, AfterViewInit, OnDestroy, Chan
 import { NgClass, NgIf, NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BreakpointService } from '../../services/breakpoint.service';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-carousel',
-  imports: [
+  imports: [CdkTooltipDirective, 
     NgClass,
     NgIf,
     NgTemplateOutlet,

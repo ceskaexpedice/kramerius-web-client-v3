@@ -16,12 +16,14 @@
 
     <button class="button tertiary outlined"
             (click)="onPreviousClick()"
+            [attr.aria-label]="'previous-occurrence' | translate" [appCdkTooltip]="'previous-occurrence' | translate"
             [disabled]="!totalMatches">
       <i class="icon-arrow-left-1"></i>
     </button>
 
     <button class="button tertiary outlined"
             (click)="onNextClick()"
+            [attr.aria-label]="'next-occurrence' | translate" [appCdkTooltip]="'next-occurrence' | translate"
             [disabled]="!totalMatches">
       <i class="icon-arrow-right-1"></i>
     </button>

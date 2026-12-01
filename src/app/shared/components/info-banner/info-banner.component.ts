@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export interface InfoBannerAction {
   id: string;
@@ -12,7 +13,7 @@ export interface InfoBannerAction {
 @Component({
   selector: 'app-info-banner',
   standalone: true,
-  imports: [MatCheckboxModule],
+  imports: [TranslatePipe, MatCheckboxModule],
   templateUrl: './info-banner.component.html',
   styleUrl: './info-banner.component.scss',
 })

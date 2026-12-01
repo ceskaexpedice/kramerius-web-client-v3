@@ -904,5 +904,11 @@
   "saved-lists--empty-cta": "Browse the library",
   "metadata--show-all-items": "Show all ({{count}})",
   "metadata--show-full-text": "Show full text",
-  "metadata--show-less": "Show less"
+  "metadata--show-less": "Show less",
+  "previous-occurrence": "Previous occurrence",
+  "next-occurrence": "Next occurrence",
+  "advanced-search--clear": "Clear advanced search",
+  "playback-volume": "Volume",
+  "tts-preview-voice": "Play sample",
+  "admin-mode--close": "Exit selection mode"
 }

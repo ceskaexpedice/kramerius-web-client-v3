@@ -13,10 +13,11 @@ import {BreakpointService} from '../../services/breakpoint.service';
 import {ToastService} from '../../services/toast.service';
 import {FixedPanelEdgeDirective} from '../fixed-panel/fixed-panel-edge.directive';
 import {SoundTrackModel} from '../../../modules/models/sound-track.model';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-playback-bar',
-  imports: [
+  imports: [CdkTooltipDirective, 
     NgIf,
     FixedPanelEdgeDirective,
     A11yModule,

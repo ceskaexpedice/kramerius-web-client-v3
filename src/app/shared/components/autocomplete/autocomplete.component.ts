@@ -27,11 +27,12 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {catchError} from 'rxjs/operators';
 import {SearchHistoryService} from '../../services/search-history.service';
 import {escapeHtml} from '../../utils/escape-html';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-autocomplete',
   standalone: true,
-  imports: [
+  imports: [CdkTooltipDirective, 
     ReactiveFormsModule,
     MatAutocompleteModule,
     MatFormFieldModule,

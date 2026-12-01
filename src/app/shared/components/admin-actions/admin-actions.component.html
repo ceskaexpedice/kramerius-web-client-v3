@@ -27,6 +27,7 @@
   <button class="button primary m-left-auto square-button"
           *ngIf="compact"
           (click)="adminModeService.toggle()"
+          [attr.aria-label]="'admin-mode--close' | translate" [appCdkTooltip]="'admin-mode--close' | translate"
   >
     <i class="icon-close"></i>
   </button>

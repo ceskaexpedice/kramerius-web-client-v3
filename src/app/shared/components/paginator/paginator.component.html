@@ -28,12 +28,12 @@
 
     @if (showArrows) {
       <button class="button tertiary outlined arrow-button prev-button"
-              [attr.aria-label]="'go-to-previous-page' | translate" (click)="goToPage(page - 1)"
+              [attr.aria-label]="'go-to-previous-page' | translate" [appCdkTooltip]="'go-to-previous-page' | translate" (click)="goToPage(page - 1)"
               [disabled]="page === 1 || disabledPagination">
         <i class="icon-arrow-left-3" aria-hidden="true"></i>
       </button>
 
-      <button class="button tertiary outlined arrow-button next-button" [attr.aria-label]="'go-to-next-page' | translate"
+      <button class="button tertiary outlined arrow-button next-button" [attr.aria-label]="'go-to-next-page' | translate" [appCdkTooltip]="'go-to-next-page' | translate"
               (click)="goToPage(page + 1)" [disabled]="page === lastPage() || disabledPagination">
         <i class="icon-arrow-right-3" aria-hidden="true"></i>
       </button>

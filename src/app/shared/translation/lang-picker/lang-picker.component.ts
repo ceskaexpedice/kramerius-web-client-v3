@@ -3,11 +3,12 @@ import { AppTranslationService } from '../app-translation.service';
 import { Language } from './language';
 import {ClickOutsideDirective} from '../../directives/click-outside';
 import { LanguageBadgeComponent } from '../../components/language-badge/language-badge.component';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-lang-picker',
   standalone: true,
-  imports: [ClickOutsideDirective, LanguageBadgeComponent],
+  imports: [TranslatePipe, ClickOutsideDirective, LanguageBadgeComponent],
   templateUrl: './lang-picker.component.html',
   styleUrl: './lang-picker.component.scss'
 })

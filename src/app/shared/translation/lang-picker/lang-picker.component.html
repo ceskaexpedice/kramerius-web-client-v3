@@ -1,6 +1,6 @@
 <div class="lang-switcher-pos" [class.expanded]="expanded" appClickOutside (clickOutside)="close()">
   <button type="button" class="selected" (click)="clickedIcon()"
-          aria-label="Select language" aria-haspopup="listbox" [attr.aria-expanded]="expanded">
+          [attr.aria-label]="'select-language--arialabel' | translate" aria-haspopup="listbox" [attr.aria-expanded]="expanded">
     <div class="icon-lang">
       <app-language-badge [lang]="currentLanguage().name" [src]="currentLanguage().icon" [rounded]="true"></app-language-badge>
     </div>
@@ -10,7 +10,7 @@
   </button>
 
   <div class="available-languages" [class.available-languages--hidden]="!expanded">
-    <div class="languages-list" role="listbox" aria-label="Select language">
+    <div class="languages-list" role="listbox" [attr.aria-label]="'select-language--arialabel' | translate">
       @for (lang of languages; track lang.code) {
         <button type="button" class="lang-item" (click)="changeLang(lang.code)" role="option">
           <div class="lang-item__left">

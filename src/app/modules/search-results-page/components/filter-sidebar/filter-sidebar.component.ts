@@ -5,10 +5,11 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FixedPanelComponent } from '../../../../shared/components/fixed-panel/fixed-panel.component';
 import { FixedPanelService } from '../../../../shared/components/fixed-panel/fixed-panel.service';
 import { FormatNumberPipe } from '../../../../shared/pipes/format-number.pipe';
+import { CdkTooltipDirective } from '../../../../shared/directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-filter-sidebar',
-  imports: [
+  imports: [CdkTooltipDirective, 
     NgClass,
     NgTemplateOutlet,
     TranslatePipe,
