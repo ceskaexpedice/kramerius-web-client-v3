@@ -10,6 +10,12 @@
 .page--grid--viewport {
   height: 100%;
   width: 100%;
+  // Cells are sized by aspect-ratio from the width. With classic scrollbars
+  // (Chrome on Windows/Linux), a list just around the viewport height
+  // oscillated: the scrollbar narrowed the cells, the rows got shorter, the
+  // scrollbar went away, the rows grew again, and so on every frame.
+  // Reserving the gutter keeps the width constant.
+  scrollbar-gutter: stable;
 }
 
 .page--grid {
