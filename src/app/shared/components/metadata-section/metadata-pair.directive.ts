@@ -1,4 +1,5 @@
 import { Directive, ElementRef, NgZone, OnDestroy, OnInit, inject } from '@angular/core';
+import { renderScale } from '../../utils/ui-zoom';
 
 /** Added to the host while its fields don't each fit a half: one column instead. */
 export const METADATA_PAIR_STACKED = 'metadata-pair--stacked';
@@ -48,7 +49,10 @@ export class MetadataPairDirective implements OnInit, OnDestroy {
     const fields = Array.from(this.host.children) as HTMLElement[];
     const gap = parseFloat(getComputedStyle(this.host).columnGap) || 0;
     const half = (this.host.clientWidth - gap) / 2;
-    const fits = fields.length === 2 && fields.every(field => this.maxContentWidth(field) <= half + 0.5);
+    // clientWidth is CSS px, the field rects are visual px (UI zoom, and the
+    // scale animation of a dialog this pair sits in): compare in CSS px.
+    const scale = renderScale(this.host);
+    const fits = fields.length === 2 && fields.every(field => this.maxContentWidth(field) / scale <= half + 0.5);
     this.host.classList.toggle(METADATA_PAIR_STACKED, !fits);
   }
 

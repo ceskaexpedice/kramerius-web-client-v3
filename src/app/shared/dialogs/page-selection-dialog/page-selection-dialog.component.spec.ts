@@ -5,6 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideTranslateService } from '@ngx-translate/core';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { Page } from '../../models/page.model';
+import { AppMissingTranslationService } from '../../translation/app-missing-translation-handler';
 
 describe('PageSelectionDialogComponent', () => {
     let component: PageSelectionDialogComponent;
@@ -38,6 +39,8 @@ describe('PageSelectionDialogComponent', () => {
             ],
             providers: [
                 provideTranslateService(),
+                // The input pulls in SpeechRecognitionService → AppTranslationService.
+                AppMissingTranslationService,
                 { provide: MatDialogRef, useValue: mockDialogRef },
                 { provide: MAT_DIALOG_DATA, useValue: mockData }
             ]
@@ -88,6 +91,16 @@ describe('PageSelectionDialogComponent', () => {
             expect(component.selectedPagePids().has('uuid:5')).toBeTrue();
             expect(component.selectedPagePids().has('uuid:8')).toBeTrue();
             expect(component.selectedPagePids().size).toBe(5);
+        }));
+
+        it('clamps a huge typed range to the document without looping over it', fakeAsync(() => {
+            const startedAt = performance.now();
+            component.onPageRangeInput('0-999999999');
+            tick(300);
+            expect(performance.now() - startedAt).toBeLessThan(500);
+            expect(component.selectedPagePids().size).toBe(10);
+            expect(component.selectedPagePids().has('uuid:1')).toBeTrue();
+            expect(component.selectedPagePids().has('uuid:10')).toBeTrue();
         }));
 
         it('should update input when selection changes (single page)', fakeAsync(() => {

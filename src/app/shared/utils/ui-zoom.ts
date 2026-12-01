@@ -12,6 +12,22 @@ export function uiZoom(): number {
   return zoom > 0 ? zoom : 1;
 }
 
+/**
+ * Factor between an element's on-screen size and its CSS-px layout size: the
+ * UI zoom times any scale transform on its ancestors. A rect divided by
+ * uiZoom() alone is wrong while a container animates its scale (a Material
+ * dialog opens from scale(0.8)), and a ResizeObserver does not re-fire when
+ * the animation ends, because transforms do not change layout size.
+ *
+ * Pass a wide, stable element (the grid or list host) so the rounding of
+ * offsetWidth stays negligible.
+ */
+export function renderScale(reference: HTMLElement): number {
+  const layoutWidth = reference.offsetWidth;
+  const visualWidth = reference.getBoundingClientRect().width;
+  return layoutWidth > 0 && visualWidth > 0 ? visualWidth / layoutWidth : uiZoom();
+}
+
 /** Converts a visual (on-screen) length or coordinate to CSS pixels. */
 export function toCssPx(visualPx: number): number {
   return visualPx / uiZoom();

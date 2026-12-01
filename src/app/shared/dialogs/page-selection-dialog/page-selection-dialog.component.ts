@@ -3,6 +3,7 @@ import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrollin
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Page } from '../../models/page.model';
+import { renderScale } from '../../utils/ui-zoom';
 import { DetailPageItemComponent, PreviewClickEvent } from '../../../modules/detail-view-page/components/detail-page-item/detail-page-item.component';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +11,6 @@ import { InputComponent } from '../../components/input/input.component';
 import { ImagePreviewService } from '../../services/image-preview.service';
 import { EnvironmentService } from '../../services/environment.service';
 import { BreakpointService } from '../../services/breakpoint.service';
-import { uiZoom } from '../../utils/ui-zoom';
 
 export interface PageSelectionDialogData {
     pages: Page[];
@@ -198,13 +198,15 @@ export class PageSelectionDialogComponent implements AfterViewInit, OnDestroy {
                 const end = parseInt(endStr, 10);
 
                 if (!isNaN(start) && !isNaN(end) && start <= end) {
-                    for (let i = start; i <= end; i++) {
-                        const pageIndex = i - 1; // Convert to 0-based index
-                        if (pageIndex >= 0 && pageIndex < this.pages.length) {
-                            if (this.maxSelectionCount === undefined || selectedPids.size < this.maxSelectionCount) {
-                                selectedPids.add(this.pages[pageIndex].pid);
-                            }
+                    // Clamp to the document so a typed range like "1-999999999"
+                    // does not loop far past the last page and freeze the tab.
+                    const first = Math.max(start, 1);
+                    const last = Math.min(end, this.pages.length);
+                    for (let i = first; i <= last; i++) {
+                        if (this.maxSelectionCount !== undefined && selectedPids.size >= this.maxSelectionCount) {
+                            break;
                         }
+                        selectedPids.add(this.pages[i - 1].pid);
                     }
                 }
             } else {
@@ -362,8 +364,11 @@ export class PageSelectionDialogComponent implements AfterViewInit, OnDestroy {
         // Measure a card, not the row: the row's height is pinned to rowHeight().
         const cell = row.firstElementChild as HTMLElement | null;
         if (!cell) return;
-        // Virtual-scroll item sizes are CSS px; the rect is visual px under UI zoom.
-        const height = cell.getBoundingClientRect().height / uiZoom();
+        // Virtual-scroll item sizes are CSS px. The dialog opens with a scale
+        // transition, so dividing the rect by the UI zoom alone measured the
+        // card too small, and the ResizeObserver never fires again because
+        // transforms do not resize the grid.
+        const height = cell.getBoundingClientRect().height / renderScale(grid);
         const next = Math.ceil(height) + gap;
         if (next > 0 && next !== this.rowHeight()) {
             this.rowHeight.set(next);

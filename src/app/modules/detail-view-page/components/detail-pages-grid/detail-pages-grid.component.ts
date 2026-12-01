@@ -18,7 +18,7 @@ import { DetailPageItemComponent } from '../detail-page-item/detail-page-item.co
 import { DetailViewService } from '../../services/detail-view.service';
 import { BreakpointService } from '../../../../shared/services/breakpoint.service';
 import { Page } from '../../../../shared/models/page.model';
-import { uiZoom } from '../../../../shared/utils/ui-zoom';
+import { renderScale } from '../../../../shared/utils/ui-zoom';
 
 @Component({
   selector: 'app-detail-pages-grid',
@@ -200,8 +200,9 @@ export class DetailPagesGridComponent implements OnDestroy {
     // adding GAP again made itemSize 8px taller than a row: the rows drifted
     // from their virtual offsets and the grid jumped while scrolling.)
     const cell = this.gridMeasure?.nativeElement.querySelector('.page--grid__row > *') as HTMLElement | null;
-    // Virtual-scroll item sizes are CSS px; the rect is visual px under UI zoom.
-    const height = cell ? cell.getBoundingClientRect().height / uiZoom() : 0;
+    // Virtual-scroll item sizes are CSS px; the rect is visual px (UI zoom and
+    // any scale animation of a containing panel or dialog).
+    const height = cell ? cell.getBoundingClientRect().height / renderScale(this.gridMeasure!.nativeElement) : 0;
     if (!height) return false;
 
     const next = Math.ceil(height) + DetailPagesGridComponent.GAP;

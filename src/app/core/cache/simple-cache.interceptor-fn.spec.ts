@@ -46,6 +46,21 @@ describe('simpleCacheInterceptor', () => {
     second.forEach(r => r.flush('<alto/>'));
   });
 
+  // A Blob does not survive JSON serialization (it is stored as `{}`), so a
+  // cached hit would hand the caller an empty object instead of the file.
+  it('never caches binary responses such as a PDF export', () => {
+    const url = 'https://api/pdf/selection?pids=uuid:1&language=cs';
+    http.get(url, { responseType: 'blob' }).subscribe();
+    ctrl.expectOne(url).flush(new Blob(['%PDF'], { type: 'application/pdf' }));
+
+    let second: Blob | undefined;
+    http.get(url, { responseType: 'blob' }).subscribe(b => (second = b));
+    const repeat = ctrl.match(url);
+    expect(repeat.length).toBe(1);
+    repeat.forEach(r => r.flush(new Blob(['%PDF'], { type: 'application/pdf' })));
+    expect(second instanceof Blob).toBeTrue();
+  });
+
   it('never caches plain OCR text, including a CDK-source prefixed path', () => {
     getTwice('https://api/items/knav/uuid:1/ocr/text', 'text');
     const second = ctrl.match('https://api/items/knav/uuid:1/ocr/text');

@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, Router } from '@angular/router';
 import { UiStateService } from '../../services/ui-state.service';
 import { inertOthers } from '../../utils/inert-others';
+import { uiZoom } from '../../utils/ui-zoom';
 
 export type FixedPanelEdgeSide = 'top' | 'bottom';
 
@@ -260,9 +261,11 @@ export class FixedPanelService {
         bottom = Math.max(bottom, viewportHeight - rect.top);
       }
     }
+    // Rects and innerHeight are visual px; the custom properties are CSS px.
+    const zoom = uiZoom();
     const style = this.container.style;
-    style.setProperty('--fixed-panel-top', `${Math.round(top)}px`);
-    style.setProperty('--fixed-panel-bottom', `${Math.round(bottom)}px`);
+    style.setProperty('--fixed-panel-top', `${Math.round(top / zoom)}px`);
+    style.setProperty('--fixed-panel-bottom', `${Math.round(bottom / zoom)}px`);
   }
 
   private applyInert(stack: FixedPanelRef[], edges: FixedPanelEdge[]): void {

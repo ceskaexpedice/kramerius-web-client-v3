@@ -83,8 +83,11 @@ function getCacheSize(): number {
 }
 
 export const simpleCacheInterceptor: HttpInterceptorFn = (req, next) => {
-  // Only cache GET requests and URLs that are allowed to be cached
-  if (req.method !== 'GET' || !shouldCache(req.url)) {
+  // Only cache GET requests and URLs that are allowed to be cached. Only JSON
+  // and text bodies survive the localStorage round trip; a Blob/ArrayBuffer
+  // would be stored as `{}` and returned in place of the file on the next hit.
+  const binary = req.responseType === 'blob' || req.responseType === 'arraybuffer';
+  if (req.method !== 'GET' || binary || !shouldCache(req.url)) {
     return next(req);
   }
 
