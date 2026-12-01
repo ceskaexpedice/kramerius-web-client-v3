@@ -30,7 +30,7 @@
     </app-autocomplete>
 
     <button *ngIf="showAdvancedSearch" class="outlined light advanced-search-btn desktop-btn"
-      [appCdkTooltip]="'advanced-search' | translate" [tooltipPosition]="'bottom'" (click)="openAdvancedSearch()">
+      (click)="openAdvancedSearch()">
       {{'advanced-search' | translate}}
     </button>
 

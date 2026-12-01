@@ -43,7 +43,7 @@
       </div>
 
       <div>
-        <div class="title" [title]="getDisplayTitle()">
+        <div class="title" [attr.title]="getDisplayTitle().length > 80 ? getDisplayTitle() : null">
           {{ getDisplayTitle().length > 80 ? (getDisplayTitle().slice(0, 80) + '...') : getDisplayTitle() }}
         </div>
       </div>
