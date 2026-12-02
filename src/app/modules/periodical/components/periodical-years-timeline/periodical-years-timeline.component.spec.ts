@@ -62,4 +62,17 @@ describe('PeriodicalYearsTimelineComponent', () => {
 
     expect(component.otherYears.map(y => y.year)).toEqual(['196?', 'neuvedeno']);
   });
+
+  it('keeps the last year when it starts a decade', () => {
+    setYears(['1938', '1939', '1940']);
+
+    expect(cellFor(1940)?.entries.map(e => e.year)).toEqual(['1940']);
+    expect(component.yearsByDecades.length).toBe(2);
+  });
+
+  it('keeps a single year that starts a decade', () => {
+    setYears(['1950']);
+
+    expect(cellFor(1950)?.entries.map(e => e.year)).toEqual(['1950']);
+  });
 });

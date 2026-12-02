@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Store } from '@ngrx/store';
-import { LocalStorageService } from './local-storage.service';
+import { AppTranslationService } from '../translation/app-translation.service';
 import { AppConfigService, AppConfig } from './app-config.service';
 import { EnvironmentService } from './environment.service';
 import * as AuthActions from '../../core/auth/store/auth.actions';
@@ -15,7 +15,7 @@ import {PageTitleService} from './page-title.service';
 export class AppLoaderService {
 
   private store = inject(Store);
-  private storage = inject(LocalStorageService);
+  private translation = inject(AppTranslationService);
   private http = inject(HttpClient);
   private appConfig = inject(AppConfigService);
   private env = inject(EnvironmentService);
@@ -104,7 +104,10 @@ export class AppLoaderService {
    */
   private async loadAppConfig(): Promise<void> {
     try {
-      const language = this.storage.get('language') || 'cs';
+      // The language the app actually runs in. Only a language picked earlier is
+      // stored; on a first visit it comes from the browser, and the stored value
+      // alone sent `cs` to an English reader.
+      const language = this.translation.currentLanguage().code;
       const apiUrl = this.env.getApiUrl(`info?language=${language}`);
 
       const config = await firstValueFrom(this.http.get<AppConfig>(apiUrl));

@@ -31,7 +31,7 @@
           [totalPages]="(pdfService.totalPages$ | async) || 0"
           (next)="goToNext()"
           (prev)="goToPrevious()"
-          (pageChange)="goToPage($event)"
+          (pageChange)="goToPageIndex($event)"
         ></app-page-navigator>
         <hr>
         <app-pdf-content-tree></app-pdf-content-tree>

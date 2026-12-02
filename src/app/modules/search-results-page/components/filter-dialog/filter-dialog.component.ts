@@ -23,6 +23,7 @@ import {MatCheckbox} from '@angular/material/checkbox';
 import {ConfigLabelPipe} from '../../../../shared/pipes/config-label.pipe';
 import {NamespacedTranslatePipe} from '../../../../shared/pipes/namespaced-translate.pipe';
 import {facetKeysEnum} from '../../const/facets';
+import {splitFacetFilter} from '../../../../shared/utils/facet-filter';
 
 @Component({
   selector: 'app-filter-dialog',
@@ -87,7 +88,7 @@ export class FilterDialogComponent extends BasePaginatorComponent implements OnI
 
   removePendingTag(tag: string) {
     // Extract just the value part (after the colon)
-    const value = tag.split(':')[1];
+    const value = splitFacetFilter(tag).value;
 
     // Create a new Set without this value
     const pendingSet = new Set(this.pendingSelection());
