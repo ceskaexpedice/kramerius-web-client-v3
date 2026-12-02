@@ -150,6 +150,13 @@ export class DetailViewService {
           this.checkAndSetCurrentPageFromUrl();
         }
 
+        // The detail page is reused between documents (links inside the detail,
+        // browser back/forward), and only the first document read its page info
+        // (loadDocument → loadPages). The next one kept the previous document's
+        // access, licences and OCR flags, so the AI actions and the access gates
+        // answered for a page no longer on screen.
+        this.loadPageInfoIfStale();
+
         if (!hasArticles) {
           this._articles.set([]);
           // Only clear PDF data if we're NOT viewing a PDF document
@@ -645,7 +652,8 @@ export class DetailViewService {
           this.checkAndSetCurrentPageFromUrl();
         }
 
-        this.loadPageInfo();
+        // The pages$ subscription may have requested it already.
+        this.loadPageInfoIfStale();
       });
   }
 
@@ -873,6 +881,26 @@ export class DetailViewService {
       // Fetch page info from API
       this.loadPageInfo();
     }
+  }
+
+  /**
+   * The pid whose info `loadPageInfo()` would load: the foster-child page of a
+   * non-PDF article, the current page, or the document itself (PDF, no pages).
+   */
+  private pageInfoTarget(): string | null {
+    const articlePagePid = this._articlePagePid();
+    if (articlePagePid) return articlePagePid;
+    if (this.isPdf && this.document?.uuid) return this.document.uuid;
+    const currentPage = this.getCurrentPage();
+    if (currentPage && currentPage.model === DocumentTypeEnum.page) return currentPage.pid;
+    return this.document?.uuid ?? null;
+  }
+
+  /** Loads the page info unless the info for that pid is already loaded or loading. */
+  private loadPageInfoIfStale() {
+    const target = this.pageInfoTarget();
+    if (target && this.documentInfoService.isLoadedOrLoading(target)) return;
+    this.loadPageInfo();
   }
 
   /**

@@ -79,15 +79,30 @@ export class AiActionsComponent {
   /**
    * Why the actions are off, for the note under them. `null` while there is
    * nothing to explain: the actions are on, or the page info is still loading.
+   *
+   * While the next page (or another library's copy) is loading, the service
+   * still holds the previous page's info, so no reason is given until the new
+   * one lands — otherwise the previous page's note stayed up during the switch.
    */
   get disabledReason(): AiDisabledReason | null {
-    if (this.documentInfoService.state() === 'LOADED' && !this.pageAccessible) return 'no-access';
+    const state = this.documentInfoService.state();
+    if (state === 'INITIAL' || state === 'LOADING') return null;
+    if (state === 'LOADED' && !this.pageAccessible) return 'no-access';
     if (!this.textActionAllowed) return 'license';
     if (this.textAvailable) return null;
-    const state = this.documentInfoService.state();
     if (state === 'ERROR') return 'unavailable';
     if (state !== 'LOADED') return null;
     return 'no-text';
+  }
+
+  /**
+   * Copyright has its own note; every other reason (no OCR, page info that
+   * failed to load, no access) shares one about missing metadata.
+   */
+  get disabledNoteKey(): string | null {
+    const reason = this.disabledReason;
+    if (!reason) return null;
+    return reason === 'license' ? 'ai.disabled-license' : 'ai.disabled-missing-data';
   }
 
   openReadingSettings(event: Event): void {

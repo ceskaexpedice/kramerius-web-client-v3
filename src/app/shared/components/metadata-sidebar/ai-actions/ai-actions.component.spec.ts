@@ -78,4 +78,18 @@ describe('AiActionsComponent OCR availability', () => {
     expect(c.actionsDisabled).toBe(true);
     expect(c.disabledReason).toBe('no-access');
   });
+  it('keeps the copyright note for a licence block', () => {
+    expect(setup({ alto: true, text: true }, false).disabledNoteKey).toBe('ai.disabled-license');
+  });
+
+  it('uses the missing-metadata note for every other reason', () => {
+    expect(setup({ alto: false, text: false }).disabledNoteKey).toBe('ai.disabled-missing-data');
+    expect(setup({ alto: false, text: false }, true, 'ERROR').disabledNoteKey).toBe('ai.disabled-missing-data');
+    expect(setup({ alto: true, text: true }, true, 'LOADED', false).disabledNoteKey).toBe('ai.disabled-missing-data');
+  });
+
+  it('drops the previous page note while the next page info loads', () => {
+    // The service still holds the previous page's licences during LOADING.
+    expect(setup({ alto: true, text: true }, false, 'LOADING').disabledNoteKey).toBeNull();
+  });
 });

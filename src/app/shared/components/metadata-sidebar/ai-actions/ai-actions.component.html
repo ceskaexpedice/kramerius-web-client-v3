@@ -35,10 +35,10 @@
     }
   </div>
 
-  @if (userService.isLoggedIn && disabledReason; as reason) {
+  @if (userService.isLoggedIn && disabledNoteKey; as noteKey) {
     <p class="ai-actions__note">
       <i class="icon-info" aria-hidden="true"></i>
-      <span>{{ 'ai.disabled-' + reason | translate }}</span>
+      <span>{{ noteKey | translate }}</span>
     </p>
   }
 

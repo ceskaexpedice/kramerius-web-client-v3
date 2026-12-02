@@ -6,6 +6,8 @@ import {
 import { ExportService } from '../../../services/export.service';
 import { IIIFViewerService } from '../../../services/iiif-viewer.service';
 import { Subscription, take } from 'rxjs';
+import { JpegCropExportService } from '../../../services/jpeg-crop-export.service';
+import { FixedPanelComponent } from '../../fixed-panel/fixed-panel.component';
 import { DocumentInfoService } from '../../../services/document-info.service';
 import { MatDialog } from '@angular/material/dialog';
 import { DetailViewService } from '../../../../modules/detail-view-page/services/detail-view.service';
@@ -46,6 +48,9 @@ export class ExportDocumentSectionComponent implements OnInit, OnDestroy {
   userService = inject(UserService);
   toastService = inject(ToastService);
   authService = inject(AuthService);
+  private jpegCropExport = inject(JpegCropExportService);
+  /** The mobile panel hosting this section, if any. */
+  private fixedPanel = inject(FixedPanelComponent, { optional: true });
 
   iiifBookMode = toSignal(this.iiifViewerService.bookMode$, { initialValue: false });
   pdfProperties = toSignal(this.pdfService.properties$, { initialValue: this.pdfService.pdfProperties });
@@ -53,26 +58,11 @@ export class ExportDocumentSectionComponent implements OnInit, OnDestroy {
   selectedJpegOption: string | null = null;
   pdfLoading = signal(false);
   expandedSection = signal<string | null>('print');
-  private cropSubscription?: Subscription;
-  private selectionModeSubscription?: Subscription;
-  private activeCropSession = false;
+  private cropExportedSubscription?: Subscription;
 
   ngOnInit(): void {
-    this.selectionModeSubscription = this.iiifViewerService.isSelectionMode$.subscribe(isSelectionMode => {
-      if (!isSelectionMode) {
-        this.activeCropSession = false;
-      }
-    });
-
-    this.cropSubscription = this.iiifViewerService.selectedArea$.subscribe(rect => {
-      if (rect && this.activeCropSession && this.pagePid && this.isActionAllowed('crop')) {
-        this.exportService.exportJpegCrop(this.pagePid, rect);
-        this.iiifViewerService.setSelectionMode(false);
-        this.activeCropSession = false;
-        this.selectedJpegOption = 'current-page';
-
-        setTimeout(() => this.iiifViewerService.clearSelectedArea(), 0);
-      }
+    this.cropExportedSubscription = this.jpegCropExport.exported$.subscribe(() => {
+      this.selectedJpegOption = 'current-page';
     });
   }
 
@@ -299,10 +289,12 @@ export class ExportDocumentSectionComponent implements OnInit, OnDestroy {
   onJpegOptionChange(value: string) {
     this.selectedJpegOption = value;
     if (value === 'crop-page') {
-      this.activeCropSession = true;
-      this.iiifViewerService.setSelectionMode(true);
+      this.jpegCropExport.start();
+      // The mobile panel covers the page and makes it inert; the area is
+      // selected on the page, so get out of the way (the crop session goes on).
+      this.fixedPanel?.close();
     } else {
-      this.activeCropSession = false;
+      this.jpegCropExport.cancel();
       this.iiifViewerService.setSelectionMode(false);
     }
   }
@@ -503,13 +495,13 @@ export class ExportDocumentSectionComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.cropSubscription) {
-      this.cropSubscription.unsubscribe();
+    this.cropExportedSubscription?.unsubscribe();
+    // The mobile panel is gone whenever the user works on the page (a crop
+    // selection included), so only the sidebar ends the selection with itself.
+    if (!this.fixedPanel) {
+      this.jpegCropExport.cancel();
+      this.iiifViewerService.setSelectionMode(false);
     }
-    if (this.selectionModeSubscription) {
-      this.selectionModeSubscription.unsubscribe();
-    }
-    this.iiifViewerService.setSelectionMode(false);
   }
 
 }

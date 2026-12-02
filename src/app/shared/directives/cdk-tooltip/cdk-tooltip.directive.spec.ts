@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CdkTooltipDirective } from './cdk-tooltip.directive';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 @Component({
   standalone: true,
@@ -47,5 +48,25 @@ describe('CdkTooltipDirective native title', () => {
     btn.setAttribute('title', 'Zoom out');
     btn.dispatchEvent(new MouseEvent('mouseleave'));
     expect(btn.getAttribute('title')).toBe('Zoom out');
+  });
+});
+
+describe('CdkTooltipDirective stale state', () => {
+  function setup() {
+    TestBed.configureTestingModule({ imports: [HostComponent], providers: [provideNoopAnimations()] });
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    const btn = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    const dir = fixture.debugElement.children[0].injector.get(CdkTooltipDirective);
+    return { btn, dir };
+  }
+
+  it('opens again when marked visible with no overlay on screen', async () => {
+    const { btn, dir } = setup();
+    (dir as any).isTooltipVisible.set(true);
+    btn.dispatchEvent(new MouseEvent('mouseenter'));
+    await new Promise(r => setTimeout(r, 10));
+    expect((dir as any).overlayRef?.hasAttached()).toBe(true);
+    dir.hideImmediately();
   });
 });
