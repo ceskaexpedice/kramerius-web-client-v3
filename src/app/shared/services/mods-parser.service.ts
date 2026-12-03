@@ -185,6 +185,13 @@ export class ModsParserService {
 
   private processTitles(elements: Element[], metadata: Metadata) {
     for (const item of elements) {
+      // NDK: a mutational edition of an issue is flagged on its titleInfo; the
+      // edition mark is the LAST <partName> (#131).
+      if (item.getAttribute('otherType')?.trim().toLowerCase() === 'mutational edition') {
+        const marks = this.getElements(item, 'partName').map(el => this.getText(el)).filter(Boolean);
+        if (marks.length) metadata.mutationalEdition = marks[marks.length - 1];
+      }
+
       const titleInfo = new TitleInfo();
 
       const lang = item.getAttribute('lang');

@@ -45,7 +45,7 @@ import { PeriodicalNeighbor, PeriodicalNeighborsService } from '../../../service
           <span class="periodical-neighbors__date">{{ issue.date }}</span>
           @if (issue.number || issue.name || issue.issueTypeCode) {
             <span>
-              @if (issue.number) { {{ 'issue' | translate }} {{ issue.number }} }
+              @if (issue.number) { {{ 'issue' | translate }} {{ issue.number }} @if (issue.mutation && issue.name) { · {{ issue.name }} } }
               @else if (issue.name) { {{ issue.name }} }
               @if ((issue.number || issue.name) && issue.issueTypeCode) { · }
               @if (issue.issueTypeCode) { {{ issue.issueTypeCode + '-issue' | translate }} }

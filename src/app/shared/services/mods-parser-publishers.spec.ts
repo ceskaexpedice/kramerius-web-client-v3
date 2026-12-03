@@ -89,4 +89,19 @@ describe('ModsParserService publishers: originInfo/agent and legacy publisher', 
       <mods:originInfo><mods:dateIssued>1920</mods:dateIssued></mods:originInfo>`);
     expect(m.publishers.map(p => p.name)).toEqual(['']);
   });
+
+  it('reads the mutational-edition mark from the last partName (#131)', async () => {
+    const m = await parse(`
+      <mods:titleInfo otherType="mutational edition">
+        <mods:title>Rudé právo</mods:title>
+        <mods:partName>Praha</mods:partName>
+        <mods:partName>★★</mods:partName>
+      </mods:titleInfo>`);
+    expect(m.mutationalEdition).toBe('★★');
+  });
+
+  it('leaves mutationalEdition empty for a regular issue', async () => {
+    const m = await parse(`<mods:titleInfo><mods:partName>Zvláštní vydání</mods:partName></mods:titleInfo>`);
+    expect(m.mutationalEdition).toBe('');
+  });
 });

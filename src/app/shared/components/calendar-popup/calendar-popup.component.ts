@@ -39,7 +39,7 @@ import { PopupPositioningService, PopupState } from '../../services/popup-positi
 import { RecordItem } from '../record-item/record-item.model';
 import { DocumentTypeEnum } from '../../../modules/constants/document-type';
 import { normalizeIssueTypeCode } from '../../utils/issue-type-code';
-import { issuePartLabel } from '../../utils/issue-part-label';
+import { issuePartLabel, mutationalEditionPids } from '../../utils/issue-part-label';
 
 interface CalendarPopupIssue {
   pid: string;
@@ -467,7 +467,14 @@ export class CalendarPopupComponent implements OnInit, OnChanges, OnDestroy, Aft
   // Day with more than one issue opens a picker instead of jumping straight to
   // the first one, same as the year calendar (issue #169).
   popupIssues = signal<CalendarPopupIssue[]>([]);
-  popupRecordItems = computed<RecordItem[]>(() => this.popupIssues().map(issue => this.toRecordItem(issue)));
+  popupRecordItems = computed<RecordItem[]>(() => {
+    const issues = this.popupIssues();
+    // Same number on the same day = mutational editions (#131): label them by their mark.
+    const mutations = mutationalEditionPids(issues.map(i => ({
+      pid: i.pid, model: i.model, 'date.str': i.dateStr, 'part.number.str': i.partNumber, 'issue.type.code': i.issueTypeCode,
+    })));
+    return issues.map(issue => this.toRecordItem(issue, mutations.has(issue.pid)));
+  });
   issuesPopupState: PopupState = this.popupPositioningService.createPopupState();
   private pendingClickEvent: Event | null = null;
 
@@ -737,12 +744,14 @@ export class CalendarPopupComponent implements OnInit, OnChanges, OnDestroy, Aft
     return { ...event, target: cell } as unknown as Event;
   }
 
-  private toRecordItem(issue: CalendarPopupIssue): RecordItem {
+  private toRecordItem(issue: CalendarPopupIssue, mutationalEdition = false): RecordItem {
     const subtitlePrefix = this.translate.instant('periodicalvolume-part-subtitle');
     let title = '';
     // No number but a <partName> (special issue, supplement): show the name, so
     // it is told apart from the regular issue of the same day (#138).
-    const subtitle = (!issue.partNumber && issue.partName) ? issue.partName : (issue.dateStr ?? '');
+    const subtitle = mutationalEdition
+      ? issuePartLabel(subtitlePrefix, issue.partNumber, issue.partName, true)
+      : (!issue.partNumber && issue.partName) ? issue.partName : (issue.dateStr ?? '');
     if (issue.issueTypeCode) {
       title = this.translate.instant(`${issue.issueTypeCode}-issue`);
     } else if (issue.startDate) {

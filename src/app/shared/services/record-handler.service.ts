@@ -16,7 +16,7 @@ import { LibraryContextService } from './library-context.service';
 import {getAfterLoginLicenses, getOnlineLicenses, getOpenLicenses, getTerminalLicenses, mergeDocumentLicenses} from '../../core/solr/solr-misc';
 import { isViewerRoutePath } from '../constants/viewer-routes';
 import { ConfigService } from '../../core/config/config.service';
-import { issuePartLabel } from '../utils/issue-part-label';
+import { isMutationalEdition, issuePartLabel } from '../utils/issue-part-label';
 
 @Injectable({
   providedIn: 'root'
@@ -650,7 +650,7 @@ export class RecordHandlerService {
     const recordItem: RecordItem = {
       id: item.pid,
       title: getItemTitle(item),
-      subtitle: issuePartLabel(subtitlePrefix, item['part.number.str'], item['part.name']),
+      subtitle: issuePartLabel(subtitlePrefix, item['part.number.str'], item['part.name'], isMutationalEdition(item, allItems)),
       model: item.model as DocumentTypeEnum,
       licenses: item['licenses.facet'] || [],
       className: 'card--fluid',

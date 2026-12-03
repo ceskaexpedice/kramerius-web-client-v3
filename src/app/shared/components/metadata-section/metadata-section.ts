@@ -563,6 +563,9 @@ export class MetadataSection implements OnInit, OnChanges {
       this.mergeMissing(baseMods, this.metadata);
     }
 
+    // Mutational-edition mark (#131) belongs to this issue's own MODS, never to the root's.
+    baseMods.mutationalEdition = modsData.mutationalEdition ?? '';
+
     // Merge the full Solr document: MODS wins where present, Solr fills every gap.
     if (solrData && solrData.uuid === this.uuid) {
       this.mergeMissing(baseMods, solrData);
@@ -878,6 +881,7 @@ export class MetadataSection implements OnInit, OnChanges {
     const items: string[] = [];
     if (d?.issueDate) items.push(`${this.translate.instant('publication-date')} ${d.issueDate}`);
     if (d?.issueNumber) items.push(`${this.translate.instant('issue')} ${d.issueNumber}`);
+    if (d?.mutationalEdition) items.push(`${this.translate.instant('mutational-edition')}: ${d.mutationalEdition}`);
     return items;
   }
 

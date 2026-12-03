@@ -83,6 +83,8 @@ export class Metadata {
   public partNumberSort?: number;
 
   public issueNumber: string = '';
+  /** Mark of a mutational edition (#131): last <partName> of titleInfo[@otherType="mutational edition"]. */
+  public mutationalEdition: string = '';
   public issueDate: string = '';
   public volumeNumber: string = '';
   public volumeYear: string = '';
