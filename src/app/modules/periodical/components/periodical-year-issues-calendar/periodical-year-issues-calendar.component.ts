@@ -29,6 +29,7 @@ import { PopupPositioningService, PopupState } from '../../../../shared/services
 import { normalizeIssueTypeCode } from '../../../../shared/utils/issue-type-code';
 import { PeriodicalDayIssuesPopupComponent } from '../periodical-day-issues-popup/periodical-day-issues-popup.component';
 import { formatLocalDateKey, parseIssueStartDate } from '../../../../shared/utils/periodical-date';
+import { issuePartLabel } from '../../../../shared/utils/issue-part-label';
 
 interface CalendarIssue {
   pid: string;
@@ -36,6 +37,7 @@ interface CalendarIssue {
   licenses: string[];
   model: string;
   partNumber?: string;
+  partName?: string;
   issueTypeCode?: string;
   dateStr?: string;
   startDate?: Date;
@@ -148,6 +150,7 @@ export class PeriodicalYearIssuesCalendarComponent implements OnChanges, AfterVi
         licenses: item['licenses.facet'] || item.licenses || [],
         model: item.model,
         partNumber: item['part.number.str'],
+        partName: item['part.name'],
         issueTypeCode: normalizeIssueTypeCode(item['issue.type.code']),
         dateStr: item['date.str'],
         startDate: date,
@@ -260,14 +263,15 @@ export class PeriodicalYearIssuesCalendarComponent implements OnChanges, AfterVi
   toRecordItem(issue: CalendarIssue): RecordItem {
     const subtitlePrefix = this.translate.instant('periodicalvolume-part-subtitle');
     let title = '';
-    let subtitle = issue.partNumber ? `${subtitlePrefix} ${issue.partNumber}` : '';
-    subtitle = issue.dateStr ?? '';
+    // No number but a <partName> (special issue, supplement): show the name, so
+    // it is told apart from the regular issue of the same day (#138).
+    const subtitle = (!issue.partNumber && issue.partName) ? issue.partName : (issue.dateStr ?? '');
     if (issue.issueTypeCode) {
       title = this.translate.instant(`${issue.issueTypeCode}-issue`);
     } else if (issue.startDate) {
       title = `${issue.startDate.getDate()}.${issue.startDate.getMonth() + 1}.`;
-    } else if (issue.partNumber) {
-      title = `${subtitlePrefix} ${issue.partNumber}`;
+    } else {
+      title = issuePartLabel(subtitlePrefix, issue.partNumber, issue.partName);
     }
     return {
       id: issue.pid,

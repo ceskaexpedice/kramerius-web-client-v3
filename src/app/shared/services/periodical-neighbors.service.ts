@@ -11,12 +11,15 @@ import {
 } from '../../modules/periodical/state/periodical-detail/periodical-detail.selectors';
 import { selectDocumentDetail } from '../state/document-detail/document-detail.selectors';
 import { normalizeIssueTypeCode } from '../utils/issue-type-code';
+import { issuePartLabel } from '../utils/issue-part-label';
 
 /** The issue the header arrows lead to, described only by its own Solr fields. */
 export interface PeriodicalNeighbor {
   pid: string;
   date: string;
   number: string;
+  /** `<partName>`, shown when the issue has no number (#138). */
+  name?: string;
   issueTypeCode?: string;
   /** Year of the neighbour's volume — set only when it lies in another volume than the current issue. */
   otherVolumeYear?: string;
@@ -83,7 +86,7 @@ export class PeriodicalNeighborsService {
     if (!neighbor) return '';
     return [
       neighbor.date,
-      neighbor.number ? `${this.translate.instant('issue')} ${neighbor.number}` : '',
+      issuePartLabel(this.translate.instant('issue'), neighbor.number, neighbor.name),
       neighbor.issueTypeCode ? this.translate.instant(`${neighbor.issueTypeCode}-issue`) : '',
       neighbor.otherVolumeYear ? `${this.translate.instant('volume')} ${neighbor.otherVolumeYear}` : '',
     ].filter(Boolean).join(' · ');
@@ -124,6 +127,7 @@ export class PeriodicalNeighborsService {
       pid: item.pid,
       date: item['date.str'] ?? '',
       number: item['part.number.str'] ?? '',
+      name: item['part.name'] ?? '',
       issueTypeCode: normalizeIssueTypeCode(item['issue.type.code']),
       otherVolumeYear: otherVolumeYear || undefined,
     };

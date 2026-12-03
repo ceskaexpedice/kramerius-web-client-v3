@@ -43,10 +43,11 @@ import { PeriodicalNeighbor, PeriodicalNeighborsService } from '../../../service
         <i [class]="dir === 'previous' ? 'icon-arrow-left-3' : 'icon-arrow-right-3'" aria-hidden="true"></i>
         <span class="periodical-neighbors__text">
           <span class="periodical-neighbors__date">{{ issue.date }}</span>
-          @if (issue.number || issue.issueTypeCode) {
+          @if (issue.number || issue.name || issue.issueTypeCode) {
             <span>
               @if (issue.number) { {{ 'issue' | translate }} {{ issue.number }} }
-              @if (issue.number && issue.issueTypeCode) { · }
+              @else if (issue.name) { {{ issue.name }} }
+              @if ((issue.number || issue.name) && issue.issueTypeCode) { · }
               @if (issue.issueTypeCode) { {{ issue.issueTypeCode + '-issue' | translate }} }
             </span>
           }

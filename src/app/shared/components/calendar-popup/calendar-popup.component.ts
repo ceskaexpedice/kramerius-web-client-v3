@@ -39,6 +39,7 @@ import { PopupPositioningService, PopupState } from '../../services/popup-positi
 import { RecordItem } from '../record-item/record-item.model';
 import { DocumentTypeEnum } from '../../../modules/constants/document-type';
 import { normalizeIssueTypeCode } from '../../utils/issue-type-code';
+import { issuePartLabel } from '../../utils/issue-part-label';
 
 interface CalendarPopupIssue {
   pid: string;
@@ -46,6 +47,7 @@ interface CalendarPopupIssue {
   licenses: string[];
   model?: string;
   partNumber?: string;
+  partName?: string;
   issueTypeCode?: string;
   dateStr?: string;
   startDate?: Date;
@@ -738,13 +740,15 @@ export class CalendarPopupComponent implements OnInit, OnChanges, OnDestroy, Aft
   private toRecordItem(issue: CalendarPopupIssue): RecordItem {
     const subtitlePrefix = this.translate.instant('periodicalvolume-part-subtitle');
     let title = '';
-    const subtitle = issue.dateStr ?? '';
+    // No number but a <partName> (special issue, supplement): show the name, so
+    // it is told apart from the regular issue of the same day (#138).
+    const subtitle = (!issue.partNumber && issue.partName) ? issue.partName : (issue.dateStr ?? '');
     if (issue.issueTypeCode) {
       title = this.translate.instant(`${issue.issueTypeCode}-issue`);
     } else if (issue.startDate) {
       title = `${issue.startDate.getDate()}.${issue.startDate.getMonth() + 1}.`;
-    } else if (issue.partNumber) {
-      title = `${subtitlePrefix} ${issue.partNumber}`;
+    } else {
+      title = issuePartLabel(subtitlePrefix, issue.partNumber, issue.partName);
     }
     return {
       id: issue.pid,
@@ -981,6 +985,7 @@ export class CalendarPopupComponent implements OnInit, OnChanges, OnDestroy, Aft
         licenses: item['licenses.facet'] || item.licenses || [],
         model: item.model,
         partNumber: item['part.number.str'],
+        partName: item['part.name'],
         issueTypeCode: normalizeIssueTypeCode(item['issue.type.code']),
         dateStr: item['date.str'],
         startDate: date,
