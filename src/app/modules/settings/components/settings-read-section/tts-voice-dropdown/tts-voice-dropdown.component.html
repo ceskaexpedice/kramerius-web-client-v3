@@ -18,7 +18,8 @@
             }
             <button class="voice-dropdown__option-play"
                     [class.active]="previewingVoice === voice.code"
-                    (click)="previewVoice(voice, $event)">
+                    (click)="previewVoice(voice, $event)"
+                    [attr.aria-label]="'tts-preview-voice' | translate" [appCdkTooltip]="'tts-preview-voice' | translate">
               <i class="icon-volume-high"></i>
             </button>
           </div>

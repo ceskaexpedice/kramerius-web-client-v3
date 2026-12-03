@@ -67,11 +67,11 @@
 
     <div class="center">
       <div class="controls">
-        <button (click)="prev()" class="outlined tertiary" [attr.aria-label]="'playback-previous' | translate"><i class="icon-previous" aria-hidden="true"></i></button>
-        <button (click)="togglePlay()" class="primary" [attr.aria-label]="(soundService.isPlayingSignal() ? 'playback-pause' : 'playback-play') | translate">
+        <button (click)="prev()" class="outlined tertiary" [attr.aria-label]="'playback-previous' | translate" [appCdkTooltip]="'playback-previous' | translate"><i class="icon-previous" aria-hidden="true"></i></button>
+        <button (click)="togglePlay()" class="primary" [attr.aria-label]="(soundService.isPlayingSignal() ? 'playback-pause' : 'playback-play') | translate" [appCdkTooltip]="(soundService.isPlayingSignal() ? 'playback-pause' : 'playback-play') | translate">
           <i [class.icon-play]="!soundService.isPlayingSignal()" [class.icon-pause]="soundService.isPlayingSignal()" aria-hidden="true"></i>
         </button>
-        <button (click)="next()" class="outlined tertiary" [attr.aria-label]="'playback-next' | translate"><i class="icon-next" aria-hidden="true"></i></button>
+        <button (click)="next()" class="outlined tertiary" [attr.aria-label]="'playback-next' | translate" [appCdkTooltip]="'playback-next' | translate"><i class="icon-next" aria-hidden="true"></i></button>
       </div>
     </div>
 
@@ -93,14 +93,14 @@
 
     <div class="right">
 
-      <button (click)="toggleQueue()" class="outlined tertiary" [attr.aria-label]="'playback-queue' | translate"><i class="icon-music-filter" aria-hidden="true"></i></button>
+      <button (click)="toggleQueue()" class="outlined tertiary" [attr.aria-label]="'playback-queue' | translate" [appCdkTooltip]="'playback-queue' | translate"><i class="icon-music-filter" aria-hidden="true"></i></button>
 
       <app-volume-control
         [volume]="volume"
         (volumeChange)="onVolumeChange($event)"
       ></app-volume-control>
 
-      <button (click)="close()" class="icon-button rounded light" [attr.aria-label]="'playback-close' | translate"><i class="icon-close" aria-hidden="true"></i></button>
+      <button (click)="close()" class="icon-button rounded light" [attr.aria-label]="'playback-close' | translate" [appCdkTooltip]="'playback-close' | translate"><i class="icon-close" aria-hidden="true"></i></button>
     </div>
   </div>
   }

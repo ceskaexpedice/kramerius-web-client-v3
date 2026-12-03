@@ -8,6 +8,7 @@ import { SolrResponseParser } from '../../../core/solr/solr-response-parser';
 import { FoldersService } from './folders.service';
 import { FolderSearchFiltersBuilder } from './folder-search-filters.builder';
 import * as FoldersSelectors from '../state/folders.selectors';
+import { splitFacetFilter } from '../../../shared/utils/facet-filter';
 
 /**
  * FilterService implementation for the saved-lists (folder) page.
@@ -54,7 +55,7 @@ export class SavedListsFilterService extends BaseFilterService {
         const activeSelections = new Set(
           (filters.fqFilters ?? [])
             .filter(f => f.startsWith(facetKey + ':'))
-            .map(f => f.split(':')[1])
+            .map(f => splitFacetFilter(f).value)
         );
 
         return this.foldersService.loadFolderFacetPage(
@@ -96,7 +97,8 @@ export class SavedListsFilterService extends BaseFilterService {
   toggleFilter(route: ActivatedRoute, fullValue: string): void {
     this.resetPage();
 
-    const [facetKey, value] = fullValue.split(':');
+    const { facetKey: key, value } = splitFacetFilter(fullValue);
+    const facetKey = key ?? '';
     const params = route.snapshot.queryParams;
     const currentValues = this.queryParamsService.getFiltersByFacet(params, facetKey);
 

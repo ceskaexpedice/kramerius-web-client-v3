@@ -3,10 +3,11 @@ import { NgForOf, NgIf } from '@angular/common';
 import { SelectComponent } from '../select/select.component';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BreakpointService } from '../../services/breakpoint.service';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-paginator',
-  imports: [NgForOf, NgIf, SelectComponent, TranslatePipe],
+  imports: [CdkTooltipDirective, NgForOf, NgIf, SelectComponent, TranslatePipe],
   templateUrl: './paginator.component.html',
   styleUrl: './paginator.component.scss'
 })

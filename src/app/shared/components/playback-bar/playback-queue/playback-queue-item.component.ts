@@ -9,10 +9,11 @@ import {PopupPositioningService, PopupState} from '../../../services/popup-posit
 import {FavoritesPopupComponent} from '../../favorites-popup/favorites-popup.component';
 import {ThumbnailImageComponent} from '../../thumbnail-image/thumbnail-image.component';
 import {TranslatePipe} from '@ngx-translate/core';
+import { CdkTooltipDirective } from '../../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-playback-queue-item',
-  imports: [
+  imports: [CdkTooltipDirective, 
     NgIf,
     AsyncPipe,
     NgClass,

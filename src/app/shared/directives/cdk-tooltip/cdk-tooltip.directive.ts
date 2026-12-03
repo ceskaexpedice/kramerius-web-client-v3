@@ -113,6 +113,7 @@ export class CdkTooltipDirective implements OnInit, OnDestroy {
   // Timer that disposes the overlay after the hide animation. Tracked so it can
   // be cancelled; an untracked timer was firing against a recreated overlay.
   private destroyTimeoutId?: ReturnType<typeof setTimeout>;
+  private touchHideTimeoutId?: ReturnType<typeof setTimeout>;
   private isTooltipVisible = signal(false);
   /**
    * The host's native `title`, parked while the custom tooltip is active.
@@ -227,7 +228,8 @@ export class CdkTooltipDirective implements OnInit, OnDestroy {
       this.show();
 
       // Auto-hide after 2 seconds on touch devices
-      setTimeout(() => {
+      clearTimeout(this.touchHideTimeoutId);
+      this.touchHideTimeoutId = setTimeout(() => {
         if (this.isTooltipVisible()) {
           this.hide();
         }
@@ -260,8 +262,23 @@ export class CdkTooltipDirective implements OnInit, OnDestroy {
     }
 
     // Don't show if disabled or no content/template
-    if (this.tooltipDisabled || (!this.content && !this.appCdkTooltipTemplate) || this.isTooltipVisible()) {
+    if (this.tooltipDisabled || (!this.content && !this.appCdkTooltipTemplate)) {
       return;
+    }
+
+    if (this.isTooltipVisible()) {
+      if (this.overlayRef?.hasAttached()) {
+        // Still up from the last hover. The host may have moved, been hidden or
+        // re-shown in the meantime without a mouseleave, so put the tooltip back
+        // next to it and make sure it is not left faded out.
+        this.overlayRef.updatePosition();
+        this.tooltipInstance?.show();
+        return;
+      }
+      // Marked visible with nothing on screen: show() refused to open it from
+      // then on, until a page reload. Start over.
+      this.destroyTooltip();
+      this.isTooltipVisible.set(false);
     }
 
     // Clear any existing show timeout
@@ -271,6 +288,7 @@ export class CdkTooltipDirective implements OnInit, OnDestroy {
 
     // Show after delay
     this.showTimeoutId = setTimeout(() => {
+      this.showTimeoutId = undefined;
       this.createTooltip();
       this.isTooltipVisible.set(true);
 
@@ -304,11 +322,18 @@ export class CdkTooltipDirective implements OnInit, OnDestroy {
 
     // Hide after delay
     this.hideTimeoutId = setTimeout(() => {
+      this.hideTimeoutId = undefined;
       // Trigger hide animation
       if (this.tooltipInstance) {
         this.tooltipInstance.hide();
       }
 
+      // A second hide() (mouseleave followed by blur) used to start a second
+      // destroy timer while the first one was untracked, and that one then tore
+      // down a tooltip shown again in the meantime.
+      if (this.destroyTimeoutId) {
+        clearTimeout(this.destroyTimeoutId);
+      }
       // Wait for animation to complete before destroying
       this.destroyTimeoutId = setTimeout(() => {
         this.destroyTimeoutId = undefined;
@@ -429,6 +454,8 @@ export class CdkTooltipDirective implements OnInit, OnDestroy {
       clearTimeout(this.destroyTimeoutId);
       this.destroyTimeoutId = undefined;
     }
+    clearTimeout(this.touchHideTimeoutId);
+    this.touchHideTimeoutId = undefined;
   }
 
   /**

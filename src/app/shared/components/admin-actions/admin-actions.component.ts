@@ -3,11 +3,12 @@ import { NgIf } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AdminModeService } from '../../services/admin-mode.service';
 import { AdminActionsService } from '../../services/admin-actions.service';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-admin-actions',
   standalone: true,
-  imports: [
+  imports: [CdkTooltipDirective, 
     NgIf,
     TranslatePipe,
   ],

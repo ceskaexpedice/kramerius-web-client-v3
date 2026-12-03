@@ -1,6 +1,7 @@
 <div class="advanced-search-indicator--container">
 
-  <button class="advanced-search-indicator--close" (click)="clearAll()">
+  <button class="advanced-search-indicator--close" (click)="clearAll()"
+    [attr.aria-label]="'advanced-search--clear' | translate" [appCdkTooltip]="'advanced-search--clear' | translate">
     <i class="icon-close"></i>
   </button>
 

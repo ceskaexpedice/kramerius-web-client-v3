@@ -1,9 +1,10 @@
 import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {TranslatePipe} from '@ngx-translate/core';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-page-navigator',
-  imports: [
+  imports: [CdkTooltipDirective, 
     TranslatePipe,
   ],
   templateUrl: './page-navigator.component.html',

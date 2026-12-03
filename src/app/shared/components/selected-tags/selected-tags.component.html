@@ -16,7 +16,7 @@
           {{ field }}: {{ getOperatorForField(field) }}
         </label>
 
-        <button matChipRemove>
+        <button matChipRemove [attr.aria-label]="'remove--button-label' | translate" [appCdkTooltip]="'remove--button-label' | translate">
           <i class="icon-close"></i>
         </button>
 
@@ -56,7 +56,7 @@
             <ng-template #rawOnly>{{ getValue(item) }}</ng-template>
           </ng-template>
 
-          <button matChipRemove>
+          <button matChipRemove [attr.aria-label]="'remove--button-label' | translate" [appCdkTooltip]="'remove--button-label' | translate">
             <i class="icon-close"></i>
           </button>
 

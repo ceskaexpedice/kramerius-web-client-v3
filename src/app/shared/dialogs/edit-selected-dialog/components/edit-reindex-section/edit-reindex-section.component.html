@@ -9,7 +9,7 @@
       [class.radio-group--single]="hideChildrenScope"
       [value]="selectedScope"
       [name]="'reindexScope'"
-      (change)="onScopeChange()"
+      (change)="onScopeChange($event.value)"
     >
 
       <div class="flex flex--column flex--gap-x2">

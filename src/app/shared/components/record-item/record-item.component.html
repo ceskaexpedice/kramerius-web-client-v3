@@ -56,8 +56,8 @@
 
       @if (isRecordLocked() && !loading && item?.model !== DocumentTypeEnum.collection) {
       <div class="record-item-card__image-lock-overlay">
-        <button class="button secondary rounded icon-button" aria-label="{{'record-locked' | translate}}"
-          [title]="'record-locked' | translate">
+        <button class="button secondary rounded icon-button" aria-label="{{'document-locked--button' | translate}}"
+          [appCdkTooltip]="'document-locked--button' | translate">
           <i class="icon-lock-1" aria-hidden="true"></i>
         </button>
       </div>
@@ -158,7 +158,7 @@
       }
       <button class="button tertiary outlined rounded icon-button"
         (click)="onInfoClick($event)"
-        aria-label="{{'info' | translate}}" [title]="'info' | translate">
+        aria-label="{{'show-info' | translate}}" [appCdkTooltip]="'show-info' | translate">
         <i class="icon-info" aria-hidden="true"></i>
       </button>
     </div>

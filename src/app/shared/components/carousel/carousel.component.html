@@ -20,13 +20,13 @@
 
 <ng-template #carouselActions>
   <button class="outlined icon-button nav left light"
-          aria-label="{{'scroll-left' | translate}}"
+          [attr.aria-label]="'scroll-left' | translate" [appCdkTooltip]="'scroll-left' | translate"
           (click)="scrollLeft()" [disabled]="!canScrollLeft">
     <i class="icon-arrow-left-1"></i>
   </button>
 
   <button class="outlined icon-button nav right light"
-          aria-label="{{'scroll-right' | translate}}"
+          [attr.aria-label]="'scroll-right' | translate" [appCdkTooltip]="'scroll-right' | translate"
           (click)="scrollRight()" [disabled]="!canScrollRight">
     <i class="icon-arrow-right-1"></i>
   </button>

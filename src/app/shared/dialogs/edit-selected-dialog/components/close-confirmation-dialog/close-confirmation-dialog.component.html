@@ -1,7 +1,7 @@
 <div class="generic-dialog-container">
   <h2>
     {{ 'close-confirmation-dialog--header' | translate }}
-    <button class="button link tertiary icon-button close-button" (click)="onCancel()">
+    <button [attr.aria-label]="'close' | translate" class="button link tertiary icon-button close-button" (click)="onCancel()">
       <i class="icon-close"></i>
     </button>
   </h2>

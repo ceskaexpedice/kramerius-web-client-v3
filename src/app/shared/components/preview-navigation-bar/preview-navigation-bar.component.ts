@@ -1,10 +1,11 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-preview-navigation-bar',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [CdkTooltipDirective, TranslatePipe],
   templateUrl: './preview-navigation-bar.component.html',
   styleUrl: './preview-navigation-bar.component.scss'
 })

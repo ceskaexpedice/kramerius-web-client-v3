@@ -6,10 +6,11 @@ import {TranslatePipe} from '@ngx-translate/core';
 import {ToastService} from '../../../services/toast.service';
 import {ClickOutsideDirective} from '../../../directives/click-outside';
 import {PlaybackQueueItemComponent} from './playback-queue-item.component';
+import { CdkTooltipDirective } from '../../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-playback-queue',
-  imports: [
+  imports: [CdkTooltipDirective, 
     NgIf,
     NgForOf,
     TranslatePipe,

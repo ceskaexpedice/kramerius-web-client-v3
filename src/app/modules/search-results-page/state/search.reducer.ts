@@ -91,6 +91,9 @@ export const searchReducer = createReducer(
     loading: false,
     resultsLoading: false,
     facetsLoading: false,
+    // The pages request only runs after a successful titles request, so it
+    // will never clear this flag itself.
+    pageResultsLoading: false,
     error,
   })),
 

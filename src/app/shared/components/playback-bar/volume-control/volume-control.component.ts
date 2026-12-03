@@ -1,9 +1,10 @@
 import {Component, EventEmitter, Input, Output, signal} from '@angular/core';
 import {TranslatePipe} from '@ngx-translate/core';
+import { CdkTooltipDirective } from '../../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-volume-control',
-  imports: [TranslatePipe],
+  imports: [CdkTooltipDirective, TranslatePipe],
   templateUrl: './volume-control.component.html',
   styleUrl: './volume-control.component.scss'
 })

@@ -1,14 +1,14 @@
 <div class="preview-navigation-bar">
   <div class="preview-navigation-bar__center">
     <span class="preview-navigation-bar__index">
-      {{ 'Index' | translate }} {{ currentIndex }}/{{ totalItems }}
+      {{ 'page' | translate }} {{ currentIndex }}/{{ totalItems }}
     </span>
 
     <button
       class="button tertiary outlined icon-button"
       [disabled]="!hasPrevious"
       (click)="onPrevious()"
-      [attr.aria-label]="'previous' | translate">
+      [attr.aria-label]="'go-to-previous-page' | translate" [appCdkTooltip]="'go-to-previous-page' | translate">
       <i class="icon-arrow-left-1"></i>
     </button>
 
@@ -16,7 +16,7 @@
       class="button tertiary outlined icon-button"
       [disabled]="!hasNext"
       (click)="onNext()"
-      [attr.aria-label]="'next' | translate">
+      [attr.aria-label]="'go-to-next-page' | translate" [appCdkTooltip]="'go-to-next-page' | translate">
       <i class="icon-arrow-right-1"></i>
     </button>
   </div>
@@ -24,7 +24,7 @@
   <button
     class="button tertiary outlined icon-button preview-navigation-bar__close"
     (click)="onClose()"
-    [attr.aria-label]="'close' | translate">
+    [attr.aria-label]="'close' | translate" [appCdkTooltip]="'close' | translate">
     <i class="icon-close"></i>
   </button>
 </div>

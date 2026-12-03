@@ -11,7 +11,7 @@
 
     @if (collapsible) {
     <button class="collapse-toggle" type="button" [attr.aria-expanded]="_expanded()"
-      [attr.aria-label]="(_expanded() ? 'collapse' : 'expand') | translate"
+      [attr.aria-label]="(_expanded() ? 'collapse' : 'expand') | translate" [appCdkTooltip]="(_expanded() ? 'collapse' : 'expand') | translate"
       (click)="$event.stopPropagation(); toggleExpanded()">
       <i [class]="'icon-' + (_expanded() ? 'minus-square' : 'add-square')" aria-hidden="true"></i>
     </button>

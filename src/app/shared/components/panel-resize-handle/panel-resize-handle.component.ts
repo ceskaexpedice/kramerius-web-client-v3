@@ -55,7 +55,8 @@ export class PanelResizeHandleComponent implements OnDestroy {
     const stored = this.uiState.metadataSidebarWidth();
     if (stored != null) return stored;
     const panel = this.panelElement();
-    return panel ? Math.round(panel.getBoundingClientRect().width / uiZoom()) : this.min;
+    // offsetWidth is the CSS-px layout width, unaffected by UI zoom or transforms.
+    return panel ? panel.offsetWidth : this.min;
   }
 
   onPointerDown(event: PointerEvent): void {

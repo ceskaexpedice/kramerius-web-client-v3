@@ -43,8 +43,9 @@ export class PdfSidebarComponent implements OnDestroy {
     }
   }
 
-  goToPage(page: number): void {
-    this.pdfService.navigateToPage(page);
+  /** The page navigator emits a 0-based index; PDF pages are numbered from 1. */
+  goToPageIndex(index: number): void {
+    this.pdfService.navigateToPage(index + 1);
   }
 
   onSearchChange(query: string | number): void {

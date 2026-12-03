@@ -7,10 +7,12 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { customDefinedFacetsEnum, facetKeysEnum } from '../../../modules/search-results-page/const/facets';
 import { ConfigLabelPipe } from '../../pipes/config-label.pipe';
 import { NamespacedTranslatePipe } from '../../pipes/namespaced-translate.pipe';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
+import { splitFacetFilter } from '../../utils/facet-filter';
 
 @Component({
   selector: 'app-selected-tags',
-  imports: [
+  imports: [CdkTooltipDirective, 
     NgIf,
     MatChip,
     NgForOf,
@@ -65,7 +67,7 @@ export class SelectedTagsComponent {
   }
 
   getFieldName(filter: string): string {
-    return filter.includes(':') ? filter.split(':')[0] : 'default';
+    return splitFacetFilter(filter).facetKey ?? 'default';
   }
 
   getItemsForField(field: string): string[] {
@@ -77,7 +79,7 @@ export class SelectedTagsComponent {
   }
 
   getValue(item: string): string {
-    const value = item.includes(':') ? item.split(':')[1] : item;
+    const value = splitFacetFilter(item).value;
 
     if (value.length > this.maxTagLength) {
       return value.substring(0, this.maxTagLength - 3) + '...';
@@ -118,6 +120,6 @@ export class SelectedTagsComponent {
   }
 
   getOriginalValue(item: string): string {
-    return item.includes(':') ? item.split(':')[1] : item;
+    return splitFacetFilter(item).value;
   }
 }

@@ -35,7 +35,7 @@
 
         <ng-container *ngIf="recordHandler.isRecordLocked(record.containsLicenses || record.licenses || [])">
           <div class="record-item-card__image-lock-overlay">
-            <button class="button secondary rounded icon-button" [attr.aria-label]="'document-locked--button'">
+            <button class="button secondary rounded icon-button" [attr.aria-label]="'document-locked--button' | translate" [appCdkTooltip]="'document-locked--button' | translate">
               <i class="icon-lock-1"></i>
             </button>
           </div>
@@ -43,7 +43,7 @@
       </div>
 
       <div>
-        <div class="title" [title]="getDisplayTitle()">
+        <div class="title" [attr.title]="getDisplayTitle().length > 80 ? getDisplayTitle() : null">
           {{ getDisplayTitle().length > 80 ? (getDisplayTitle().slice(0, 80) + '...') : getDisplayTitle() }}
         </div>
       </div>
@@ -133,7 +133,7 @@
   }
 
   @if (exportEnabled && record.count_page && record.count_page >= 1) {
-    <button class="button primary icon-button" (click)="$event.stopPropagation(); downloadClicked.emit(record)" [attr.aria-label]="'download' | translate">
+    <button class="button primary icon-button" (click)="$event.stopPropagation(); downloadClicked.emit(record)" [attr.aria-label]="'download' | translate" [appCdkTooltip]="'download' | translate">
       <i class="icon icon-download"></i>
     </button>
   }

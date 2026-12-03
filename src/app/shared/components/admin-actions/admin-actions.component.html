@@ -5,8 +5,7 @@
     <button
       class="button primary with-icon compact"
       (click)="onEditSelected()"
-      [disabled]="!adminModeService.hasSelection()"
-      [title]="'edit-selected' | translate">
+      [disabled]="!adminModeService.hasSelection()">
       <span>{{ 'edit-selected--admin' | translate }}</span>
       <i class="icon-edit-2"></i>
     </button>
@@ -28,6 +27,7 @@
   <button class="button primary m-left-auto square-button"
           *ngIf="compact"
           (click)="adminModeService.toggle()"
+          [attr.aria-label]="'admin-mode--close' | translate" [appCdkTooltip]="'admin-mode--close' | translate"
   >
     <i class="icon-close"></i>
   </button>
@@ -35,8 +35,7 @@
   <!-- Select All -->
   <button
     class="button link primary with-icon compact"
-    (click)="onSelectAll()"
-    [title]="'select-all' | translate">
+    (click)="onSelectAll()">
     <i class="icon-copy-success"></i>
     <span>{{ 'select-all' | translate }}</span>
   </button>
@@ -44,8 +43,7 @@
   <!-- Deselect All -->
   <button
     class="button link primary with-icon compact"
-    (click)="onDeselectAll()"
-    [title]="'deselect-all' | translate">
+    (click)="onDeselectAll()">
     <i class="icon-close-square"></i>
     <span>{{ 'deselect-all' | translate }}</span>
   </button>

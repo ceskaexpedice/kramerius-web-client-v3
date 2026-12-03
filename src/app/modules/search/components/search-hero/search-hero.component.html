@@ -8,7 +8,7 @@
 
     <app-autocomplete
       [inputTheme]="'light'"
-      [placeholder]="'search-input-placeholder' | translate"
+      [placeholder]="'search-placeholder-whole-library' | translate"
       [minTermLength]="2" [size]="'lg'"
       [initialValue]="searchService.searchTerm()"
       [getSuggestions]="searchService.getSuggestionsFn"
@@ -24,7 +24,6 @@
 
     <div class="search-row--actions" *ngIf="!breakpointService.isMobile()">
       <button class="primary"
-              aria-label="{{'submit-search' | translate}}"
               (click)="searchService.onSearch(searchService.searchTerm())">
         {{'enter--submit-search' | translate}}
       </button>

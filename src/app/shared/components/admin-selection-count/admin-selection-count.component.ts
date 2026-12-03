@@ -2,11 +2,12 @@ import { Component, inject } from '@angular/core';
 import { NgIf } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AdminModeService } from '../../services/admin-mode.service';
+import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-admin-selection-count',
   standalone: true,
-  imports: [
+  imports: [CdkTooltipDirective, 
     NgIf,
     TranslatePipe,
   ],

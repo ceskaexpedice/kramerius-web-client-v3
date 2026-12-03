@@ -1,7 +1,7 @@
 <div class="generic-dialog-container">
   <h2>
     {{ titleKey | translate }}
-    <button class="button link tertiary icon-button close-button" (click)="onClose()">
+    <button [attr.aria-label]="'close' | translate" class="button link tertiary icon-button close-button" (click)="onClose()">
       <i class="icon-close"></i>
     </button>
   </h2>

@@ -11,11 +11,12 @@ import { take } from 'rxjs/operators';
 import { TRANSLATION_LANGUAGES } from '../../../../shared/translation/translation-languages';
 import { Language } from '../../../../shared/translation/lang-picker/language';
 import { TtsVoiceOption, SAMPLE_TEXTS, getVoiceLabel } from './tts-voices.data';
+import { CdkTooltipDirective } from '../../../../shared/directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-settings-read-section',
   standalone: true,
-  imports: [CommonModule, TranslatePipe, LanguageBadgeComponent, LanguageSelectComponent, TtsVoiceDropdownComponent],
+  imports: [CdkTooltipDirective, CommonModule, TranslatePipe, LanguageBadgeComponent, LanguageSelectComponent, TtsVoiceDropdownComponent],
   templateUrl: './settings-read-section.component.html',
   styleUrl: './settings-read-section.component.scss'
 })

@@ -4,7 +4,7 @@ import { SolrService } from '../../core/solr/solr.service';
 import { DocumentInfo } from '../models/document-info';
 import { UserService } from './user.service';
 import { LockService } from './lock.service';
-import { concatMap, delay, first, from, map, Observable, of, switchMap } from 'rxjs';
+import { concatMap, delay, first, from, map, Observable, of, Subscription, switchMap } from 'rxjs';
 import { getOpenLicenses } from '../../core/solr/solr-misc';
 
 export type DocumentInfoState = 'INITIAL' | 'LOADING' | 'LOADED' | 'ERROR' | 'CLEARED';
@@ -23,6 +23,14 @@ export class DocumentInfoService {
 
     /** The pid whose info is on display, so a lost lock can re-check it. */
     private currentPid: string | null = null;
+
+    /**
+     * The info request in flight. A newer request (next page, another library's
+     * copy, another document) cancels it: the responses do not come back in
+     * order, and a late answer for the previous page overwrote the current one,
+     * leaving its access, OCR flags and licences on screen.
+     */
+    private loadSub?: Subscription;
 
     // Signal to store the current page info
     private _currentPageInfo = signal<DocumentInfo | null>(null);
@@ -62,12 +70,13 @@ export class DocumentInfoService {
             return;
         }
 
+        this.loadSub?.unsubscribe();
         this.currentPid = pageUuid;
         this._isLoading.set(true);
         this._state.set('LOADING');
         this._error.set(null);
 
-        this.solrService.getPageInfo(pageUuid)
+        this.loadSub = this.solrService.getPageInfo(pageUuid)
             .pipe(
                 switchMap(info => this.withLock(pageUuid, info)),
                 delay(0)
@@ -147,9 +156,21 @@ export class DocumentInfoService {
     }
 
     /**
+     * Whether `pageUuid`'s info is already on display or on its way. Lets callers
+     * that only need *some* info for the page skip a duplicate request; a forced
+     * re-read (lost lock, another library's copy of the same pid) calls
+     * `loadPageInfo` directly.
+     */
+    isLoadedOrLoading(pageUuid: string): boolean {
+        const state = this._state();
+        return this.currentPid === pageUuid && (state === 'LOADING' || state === 'LOADED');
+    }
+
+    /**
      * Clears the current page info
      */
     clearPageInfo(): void {
+        this.loadSub?.unsubscribe();
         this._currentPageInfo.set(null);
         this._error.set(null);
         this._isLoading.set(false);
@@ -160,6 +181,7 @@ export class DocumentInfoService {
      * Resets the service to initial state
      */
     reset(): void {
+        this.loadSub?.unsubscribe();
         this.currentPid = null;
         this.lockService.release();
         this.lockService.clearIdleReleased();

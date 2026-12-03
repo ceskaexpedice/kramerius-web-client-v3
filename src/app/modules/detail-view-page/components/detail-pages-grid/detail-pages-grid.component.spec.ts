@@ -257,6 +257,38 @@ describe('DetailPagesGridComponent virtualization', () => {
     }
   });
 
+  // Cells are sized from the width. With a classic (space-taking) scrollbar, a
+  // list just about as tall as the viewport flickered: the scrollbar narrowed
+  // the cells, the rows got shorter, the scrollbar went away, and back (#213).
+  // Guarded by `scrollbar-gutter: stable` on the viewport.
+  it('keeps a stable width when the rows end right at the viewport bottom', async () => {
+    const style = document.createElement('style');
+    style.textContent = '::-webkit-scrollbar { width: 14px; }';
+    document.head.appendChild(style);
+    try {
+      render();
+      pagesOnly$.next(makePages(12));
+      await settleViewport();
+      await frames(2);
+
+      const element = gridInstance().viewport!.elementRef.nativeElement;
+      const host = fixture.nativeElement.querySelector('.scroll-host') as HTMLElement;
+      // Just below the content height at full width: a scrollbar would be needed
+      // there, but not once it has narrowed the rows.
+      host.style.height = `${4 * gridInstance().rowHeight() - 4}px`;
+      await frames(3);
+
+      const widths = new Set<number>();
+      for (let i = 0; i < 10; i++) {
+        await frames(1);
+        widths.add(element.clientWidth);
+      }
+      expect(widths.size).toBe(1);
+    } finally {
+      style.remove();
+    }
+  });
+
   // Unrelated store updates hand out a new pages array; that must not pull a
   // scrolled grid back to the active page.
   it('does not scroll back when the same pages are emitted again', async () => {

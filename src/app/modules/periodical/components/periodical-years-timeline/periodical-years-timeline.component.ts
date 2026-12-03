@@ -94,7 +94,9 @@ export class PeriodicalYearsTimelineComponent implements OnChanges, OnDestroy {
     if (allYearNums.length === 0) return [];
 
     const minYear = Math.floor(allYearNums[0] / 10) * 10;
-    const maxYear = Math.ceil(allYearNums[allYearNums.length - 1] / 10) * 10;
+    // Exclusive end: the decade after the last year's. (`Math.ceil` dropped a last
+    // year that starts a decade, e.g. 1940 → end 1940.)
+    const maxYear = Math.floor(allYearNums[allYearNums.length - 1] / 10) * 10 + 10;
 
     const result: (YearCell | null)[][] = [];
 

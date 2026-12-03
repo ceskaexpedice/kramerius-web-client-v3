@@ -41,7 +41,10 @@ export class EditReindexSectionComponent implements OnInit, OnChanges {
     this.emitData();
   }
 
-  onScopeChange() {
+  // `[value]` on the radio group is one-way: the pick has to be stored here, or
+  // the scope stayed 'object' and "object and children" was never sent.
+  onScopeChange(scope: 'object' | 'object-and-children') {
+    this.selectedScope = scope;
     this.emitData();
   }
 

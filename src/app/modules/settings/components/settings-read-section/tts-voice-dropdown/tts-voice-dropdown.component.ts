@@ -5,11 +5,13 @@ import { AiApiService, TtsProvider } from '../../../../../shared/services/ai-api
 import { ClickOutsideDirective } from '../../../../../shared/directives/click-outside';
 import { take } from 'rxjs/operators';
 import { TtsVoiceOption, VoiceGroup, SAMPLE_TEXTS, getVoiceGroups } from '../tts-voices.data';
+import { TranslatePipe } from '@ngx-translate/core';
+import { CdkTooltipDirective } from '../../../../../shared/directives/cdk-tooltip/cdk-tooltip.directive';
 
 @Component({
   selector: 'app-tts-voice-dropdown',
   standalone: true,
-  imports: [CommonModule, ClickOutsideDirective],
+  imports: [CdkTooltipDirective, TranslatePipe, CommonModule, ClickOutsideDirective],
   templateUrl: './tts-voice-dropdown.component.html',
   styleUrl: './tts-voice-dropdown.component.scss'
 })

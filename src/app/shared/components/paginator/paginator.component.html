@@ -10,13 +10,13 @@
 
         <!-- Left Ellipsis (Jump Backward) -->
         <button *ngIf="p === -1" class="ellipsis-button" (click)="jump(-5)"
-          [attr.aria-label]="'paginator-jump-backward' | translate" [title]="'paginator-jump-backward' | translate">
+          [attr.aria-label]="'paginator-jump-backward' | translate" [appCdkTooltip]="'paginator-jump-backward' | translate">
           ...
         </button>
 
         <!-- Right Ellipsis (Jump Forward) -->
         <button *ngIf="p === -2" class="ellipsis-button" (click)="jump(5)"
-          [attr.aria-label]="'paginator-jump-forward' | translate" [title]="'paginator-jump-forward' | translate">
+          [attr.aria-label]="'paginator-jump-forward' | translate" [appCdkTooltip]="'paginator-jump-forward' | translate">
           ...
         </button>
 
@@ -28,12 +28,12 @@
 
     @if (showArrows) {
       <button class="button tertiary outlined arrow-button prev-button"
-              [attr.aria-label]="'go-to-previous-page' | translate" (click)="goToPage(page - 1)"
+              [attr.aria-label]="'go-to-previous-page' | translate" [appCdkTooltip]="'go-to-previous-page' | translate" (click)="goToPage(page - 1)"
               [disabled]="page === 1 || disabledPagination">
         <i class="icon-arrow-left-3" aria-hidden="true"></i>
       </button>
 
-      <button class="button tertiary outlined arrow-button next-button" [attr.aria-label]="'go-to-next-page' | translate"
+      <button class="button tertiary outlined arrow-button next-button" [attr.aria-label]="'go-to-next-page' | translate" [appCdkTooltip]="'go-to-next-page' | translate"
               (click)="goToPage(page + 1)" [disabled]="page === lastPage() || disabledPagination">
         <i class="icon-arrow-right-3" aria-hidden="true"></i>
       </button>

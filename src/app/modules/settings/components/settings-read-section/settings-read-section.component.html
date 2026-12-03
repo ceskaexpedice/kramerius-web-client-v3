@@ -45,7 +45,8 @@
         <button class="read-section__action-btn read-section__action-btn--play"
                 [class.active]="previewingIndex === i"
                 [disabled]="!entry.voice"
-                (click)="previewVoice(i)">
+                (click)="previewVoice(i)"
+                [attr.aria-label]="'tts-preview-voice' | translate" [appCdkTooltip]="'tts-preview-voice' | translate">
           <i class="icon-volume-high"></i>
         </button>
       </div>
@@ -53,7 +54,8 @@
       <div class="read-section__col-action">
         <button class="read-section__action-btn read-section__action-btn--delete"
                 [disabled]="entry.isPrimary"
-                (click)="removeEntry(i)">
+                (click)="removeEntry(i)"
+                [attr.aria-label]="'remove--button-label' | translate" [appCdkTooltip]="'remove--button-label' | translate">
           <i class="icon-trash"></i>
         </button>
       </div>
