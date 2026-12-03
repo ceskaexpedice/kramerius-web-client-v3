@@ -440,7 +440,6 @@ export class ModsParserService {
   private processPublishers(elements: Element[], metadata: Metadata) {
     for (const item of elements) {
       const publisher = new Publisher();
-      publisher.name = this.getText(item.querySelector('publisher'));
 
       const placeElements = this.getElements(item, 'place');
       for (const place of placeElements) {
@@ -480,8 +479,20 @@ export class ModsParserService {
         publisher.date = this.getText(item.querySelector('dateOther'));
       }
 
-      if (!publisher.empty()) {
-        metadata.publishers.push(publisher);
+      // NDK standards (2025) replace originInfo/publisher with
+      // originInfo/agent/namePart (+ role/roleTerm). Prefer the new form —
+      // one Publisher per agent, sharing the originInfo's place and date —
+      // and fall back to the legacy <publisher> for older records.
+      const agentNames = this.getElements(item, 'agent')
+        .map(agent => this.getElements(agent, 'namePart').map(np => this.getText(np)).filter(Boolean).join(' '))
+        .filter(Boolean);
+      const names = agentNames.length ? agentNames : [this.getText(item.querySelector('publisher'))];
+
+      for (const name of names) {
+        const entry = Object.assign(new Publisher(), publisher, { name });
+        if (!entry.empty()) {
+          metadata.publishers.push(entry);
+        }
       }
     }
   }
