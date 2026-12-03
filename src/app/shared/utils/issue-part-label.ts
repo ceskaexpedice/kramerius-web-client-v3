@@ -63,3 +63,17 @@ export function isMutationalEdition(item: any, items: readonly any[] | null | un
   }
   return pids.has(item.pid);
 }
+
+/**
+ * Parallel numbering (#130): the main number first, the alternative one after it
+ * in parentheses — "18 (6)". The alternative alone when there is no main number;
+ * not repeated when the main number already contains it (e.g. "6 (18)").
+ */
+export function withAlternativeNumber(main: string | null | undefined, alternative: string | null | undefined): string {
+  const m = (main ?? '').trim();
+  const a = (alternative ?? '').trim();
+  if (!a) return m;
+  if (!m) return a;
+  if (m === a || m.includes(`(${a})`)) return m;
+  return `${m} (${a})`;
+}

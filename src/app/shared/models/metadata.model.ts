@@ -85,6 +85,8 @@ export class Metadata {
   public issueNumber: string = '';
   /** Mark of a mutational edition (#131): last <partName> of titleInfo[@otherType="mutational edition"]. */
   public mutationalEdition: string = '';
+  /** Parallel numbering (#130): partNumber of titleInfo[@type="alternative"], shown after the main number. */
+  public alternativeNumber: string = '';
   public issueDate: string = '';
   public volumeNumber: string = '';
   public volumeYear: string = '';

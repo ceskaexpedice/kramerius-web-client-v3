@@ -1,4 +1,4 @@
-import { isMutationalEdition, issuePartLabel, mutationalEditionPids } from './issue-part-label';
+import { isMutationalEdition, issuePartLabel, mutationalEditionPids, withAlternativeNumber } from './issue-part-label';
 
 /** NDK standard: an issue without <partNumber> is labelled by its <partName> (web-client #138). */
 describe('issuePartLabel', () => {
@@ -71,5 +71,23 @@ describe('mutationalEditionPids', () => {
     const items = [issue('a', '1.1.1960', '1'), issue('b', '1.1.1960', '1'), issue('c', '2.1.1960', '2')];
     expect(isMutationalEdition(items[0], items)).toBeTrue();
     expect(isMutationalEdition(items[2], items)).toBeFalse();
+  });
+});
+
+/** Parallel numbering (#130). */
+describe('withAlternativeNumber', () => {
+  it('appends the alternative number in parentheses', () => {
+    expect(withAlternativeNumber('18', '6')).toBe('18 (6)');
+  });
+  it('keeps the main number alone when there is no alternative', () => {
+    expect(withAlternativeNumber('18', '')).toBe('18');
+    expect(withAlternativeNumber('18', undefined)).toBe('18');
+  });
+  it('falls back to the alternative when the main number is missing', () => {
+    expect(withAlternativeNumber('', '6')).toBe('6');
+  });
+  it('does not duplicate a number already written as "6 (18)"', () => {
+    expect(withAlternativeNumber('6 (18)', '18')).toBe('6 (18)');
+    expect(withAlternativeNumber('6', '6')).toBe('6');
   });
 });

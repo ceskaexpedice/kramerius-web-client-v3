@@ -207,6 +207,12 @@ export class ModsParserService {
       titleInfo.partNumber = this.getText(item.querySelector('partNumber'));
       titleInfo.partName = this.getText(item.querySelector('partName'));
 
+      // NDK parallel numbering (#130): the main number sits in titleInfo without
+      // @type, the other one in titleInfo[@type="alternative"].
+      if (titleInfo.type === 'alternative' && titleInfo.partNumber && !metadata.alternativeNumber) {
+        metadata.alternativeNumber = titleInfo.partNumber;
+      }
+
       metadata.titles.push(titleInfo);
     }
   }

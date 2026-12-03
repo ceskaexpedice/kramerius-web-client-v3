@@ -104,4 +104,16 @@ describe('ModsParserService publishers: originInfo/agent and legacy publisher', 
     const m = await parse(`<mods:titleInfo><mods:partName>Zvláštní vydání</mods:partName></mods:titleInfo>`);
     expect(m.mutationalEdition).toBe('');
   });
+
+  it('reads the alternative part number of parallel numbering (#130)', async () => {
+    const m = await parse(`
+      <mods:titleInfo><mods:partNumber>18</mods:partNumber></mods:titleInfo>
+      <mods:titleInfo type="alternative"><mods:partNumber>6</mods:partNumber></mods:titleInfo>`);
+    expect(m.alternativeNumber).toBe('6');
+  });
+
+  it('has no alternative number for a single numbering', async () => {
+    const m = await parse(`<mods:titleInfo><mods:partNumber>6 (18)</mods:partNumber></mods:titleInfo>`);
+    expect(m.alternativeNumber).toBe('');
+  });
 });
