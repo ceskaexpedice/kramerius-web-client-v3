@@ -4,6 +4,7 @@ import { UserService } from '../../shared/services/user.service';
 import { AnalyticsService } from '../../shared/services/analytics.service';
 import { initLicenseConfig } from '../solr/solr-misc';
 import { SolrQueryBuilder } from '../solr/solr-query-builder';
+import { renderBootError } from './boot-error';
 
 /**
  * APP_INITIALIZER factory.
@@ -20,10 +21,7 @@ export function initApp(
     try {
       await configService.load();
     } catch (err) {
-      document.body.innerHTML =
-        '<div style="font-family:sans-serif;padding:2rem;color:#b00">' +
-        'Chyba: konfiguráciu sa nepodarilo načítať (config-main.json).' +
-        '</div>';
+      renderBootError();
       throw err;
     }
     // Analytics is config-driven (integrations.analytics); a no-op when the
