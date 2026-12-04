@@ -464,6 +464,7 @@
   "search-results--tooltip": "Tagasi otsingutulemuste juurde",
   "go-to-volume--tooltip": "Mine perioodika juurde",
   "go-to-monograph": "Mine raamatukonvoluudi juurde",
+  "go-to-multivolume": "Mine kogu teose juurde",
   "go-to-periodical": "Mine perioodika juurde",
   "page--number": "Lehekülje number",
   "current-page-input--arialabel": "Praeguse lehekülje number",

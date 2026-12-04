@@ -464,6 +464,7 @@
   "search-results--tooltip": "Voltar aos resultados da pesquisa",
   "go-to-volume--tooltip": "Ir para a publicação periódica",
   "go-to-monograph": "Ir para o volume factício",
+  "go-to-multivolume": "Ir para a obra completa",
   "go-to-periodical": "Ir para a publicação periódica",
   "page--number": "Número da página",
   "current-page-input--arialabel": "Número da página atual",

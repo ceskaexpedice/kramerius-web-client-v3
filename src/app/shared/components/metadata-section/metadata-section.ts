@@ -36,6 +36,7 @@ import { resolveLoginLinks } from '../../utils/resolve-login-links';
 import { ALL_SOURCES } from '../../utils/cdk-source.constants';
 import { RecordHandlerService } from '../../services/record-handler.service';
 import { DocumentTypeEnum } from '../../../modules/constants/document-type';
+import { isVolumeOfRoot } from '../../utils/multivolume';
 import { CdkTooltipDirective } from '../../directives';
 import { AppTranslationService } from '../../translation/app-translation.service';
 import { SettingsService } from '../../../modules/settings/settings.service';
@@ -927,11 +928,17 @@ export class MetadataSection implements OnInit, OnChanges {
   get solrData(): Metadata | null { return this._solrData(); }
 
   // True when the current document is a unit of a multivolume monograph.
+  // Also a volume of multi-volume sheet music / map / graphic (#136).
   isMonographUnitDoc(): boolean {
     const sd = this._solrData();
     const model = sd?.model || this.data?.model;
-    const rootModel = sd?.rootModel;
-    return model === DocumentTypeEnum.monographunit && rootModel === DocumentTypeEnum.monograph;
+    return isVolumeOfRoot(model, sd?.rootModel, sd?.uuid || this.uuid, sd?.rootPid);
+  }
+
+  /** Label of the link up to the whole work: books keep theirs, sheet music/maps/graphics (#136) a generic one. */
+  get goToMultivolumeKey(): string {
+    const rootModel = this._solrData()?.rootModel;
+    return !rootModel || rootModel === DocumentTypeEnum.monograph ? 'go-to-monograph' : 'go-to-multivolume';
   }
 
   // Navigate from a monograph unit back to its root multivolume monograph page.

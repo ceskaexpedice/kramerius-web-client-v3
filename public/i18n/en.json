@@ -496,6 +496,7 @@
   "search-results--tooltip": "Back to search results",
   "go-to-volume--tooltip": "Go to periodical",
   "go-to-monograph": "Go to book bundle",
+  "go-to-multivolume": "Go to the whole work",
   "go-to-periodical": "Go to periodical",
   "page--number": "Page number",
   "current-page-input--arialabel": "Current page number",

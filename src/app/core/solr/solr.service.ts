@@ -27,6 +27,9 @@ import { SKIP_ERROR_INTERCEPTOR } from '../services/http-context-tokens';
 /** A parent pid, or every volume of a periodical (see buildPeriodicalChildrenQuery). */
 export type PeriodicalChildrenParent = string | { issuesOfRoot: string };
 
+/** Models a volume of a multi-volume work can have (#136). */
+const VOLUME_MODELS_CLAUSE = `(model:${DocumentTypeEnum.monographunit} OR model:${DocumentTypeEnum.sheetmusic} OR model:${DocumentTypeEnum.map} OR model:${DocumentTypeEnum.graphic})`;
+
 @Injectable({ providedIn: 'root' })
 export class SolrService {
 
@@ -594,7 +597,9 @@ export class SolrService {
       ...SolrQueryBuilder.sortBy(sortBy, sortDirection),
       ...SolrQueryBuilder.pagination(page, pageCount),
       ...SolrQueryBuilder.highlight(),
-      fq: `(model:${DocumentTypeEnum.page} OR model:${DocumentTypeEnum.monographunit})`
+      // Volumes are monograph units, or sheetmusic/map/graphic records under a
+      // root of the same model (#136) — the root itself is excluded below.
+      fq: `(model:${DocumentTypeEnum.page} OR ${VOLUME_MODELS_CLAUSE})`
     };
 
     const escapedRoot = SolrQueryBuilder.escapeSolrQuery(rootUuid);
@@ -603,10 +608,11 @@ export class SolrService {
       SolrQueryBuilder.buildSearchClause(query),
       SolrQueryBuilder.buildPageTextGuard(query),
       // Boost units (title matches) over individual pages, like the periodical search.
-      `(model:${DocumentTypeEnum.monographunit}^2 OR model:${DocumentTypeEnum.page}^0.001)`
+      `(${VOLUME_MODELS_CLAUSE}^2 OR model:${DocumentTypeEnum.page}^0.001)`
     ].filter(Boolean).join(' AND ');
 
     let params = this.createHttpParams(paramsObject).set('q', q);
+    params = params.append('fq', `-pid:${escapedRoot}`);
     this.buildFqParams(filters, facetOperators).forEach(fq => params = params.append('fq', fq));
 
     // Add availability filter with tag if active
@@ -1235,7 +1241,7 @@ export class SolrService {
     let httpParams = new HttpParams({
       fromObject: {
         q: query,
-        fl: 'pid,accessibility,model,title.search,date.str,licenses,contains_licenses,licenses_of_ancestors,page.type,page.number,page.placement,track.length,root.pid,root.title,authors,ds.img_full.mime,part.number.sort,own_parent.pid',
+        fl: 'pid,accessibility,model,title.search,date.str,licenses,contains_licenses,licenses_of_ancestors,page.type,page.number,page.placement,track.length,root.pid,root.title,authors,ds.img_full.mime,part.number.sort,own_parent.pid,own_parent.model',
         rows: '10000',
         sort
       }

@@ -10,6 +10,7 @@ import { fromSolrToMetadata, mergeMetadata } from '../../models/metadata.model';
 import { ModsParserService } from '../../services/mods-parser.service';
 import { Router } from '@angular/router';
 import { DocumentTypeEnum } from '../../../modules/constants/document-type';
+import { hasVolumes } from '../../utils/multivolume';
 import { APP_ROUTES_ENUM } from "../../../app.routes";
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { selectRouterUrl, selectRouterQueryParams } from '../router/router.selectors';
@@ -125,12 +126,13 @@ export class DocumentDetailEffects {
         );
       }),
       tap(({ detailItem, children }) => {
-        const isMonograph = detailItem?.model === DocumentTypeEnum.monograph;
-        const hasMonographUnits = children?.some((child: any) => child.model === DocumentTypeEnum.monographunit);
+        // A multi-volume work (book, sheet music, map, graphic — #136) opens on its
+        // volumes list instead of the reader.
+        const isMultivolume = hasVolumes(detailItem?.model, children);
 
         const isConvolute = detailItem?.model === DocumentTypeEnum.convolute;
 
-        if ((isMonograph && hasMonographUnits) || isConvolute) {
+        if (isMultivolume || isConvolute) {
           // Carry ?fulltext through the redirect so an in-document search term
           // (e.g. from the saved-lists page) survives, matching the periodical
           // flow which keeps it because no redirect happens there. Other params

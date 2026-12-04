@@ -464,6 +464,7 @@
   "search-results--tooltip": "返回检索结果",
   "go-to-volume--tooltip": "转到连续出版物",
   "go-to-monograph": "转到合订本",
+  "go-to-multivolume": "转到整部作品",
   "go-to-periodical": "转到连续出版物",
   "page--number": "页码",
   "current-page-input--arialabel": "当前页码",

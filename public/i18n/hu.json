@@ -464,6 +464,7 @@
   "search-results--tooltip": "Vissza a keresési találatokhoz",
   "go-to-volume--tooltip": "Ugrás az időszaki kiadványhoz",
   "go-to-monograph": "Ugrás a könyvkolligátumhoz",
+  "go-to-multivolume": "Ugrás a teljes műhöz",
   "go-to-periodical": "Ugrás az időszaki kiadványhoz",
   "page--number": "Oldalszám",
   "current-page-input--arialabel": "Aktuális oldalszám",

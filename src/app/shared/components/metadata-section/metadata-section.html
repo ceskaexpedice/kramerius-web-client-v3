@@ -47,7 +47,7 @@
     @if (isMonographUnitDoc() && monographHref(); as href) {
     <a class="go-to-parent" [href]="href"
        (click)="handleLinkNav($event, goToMonograph.bind(this))">
-      <span>{{ 'go-to-monograph' | translate }}</span>
+      <span>{{ goToMultivolumeKey | translate }}</span>
       <i class="icon-export-1" aria-hidden="true"></i>
     </a>
     }
@@ -128,7 +128,7 @@
     @if (isMonographUnitDoc() && monographHref(); as href) {
     <a class="go-to-parent" [href]="href"
        (click)="handleLinkNav($event, goToMonograph.bind(this))">
-      <span>{{ 'go-to-monograph' | translate }}</span>
+      <span>{{ goToMultivolumeKey | translate }}</span>
       <i class="icon-export-1" aria-hidden="true"></i>
     </a>
     }

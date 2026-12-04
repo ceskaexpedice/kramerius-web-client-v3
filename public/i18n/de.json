@@ -496,6 +496,7 @@
   "search-results--tooltip": "Zurück zu den Suchergebnissen",
   "go-to-volume--tooltip": "Zur Zeitschrift",
   "go-to-monograph": "Zum Buchkonvolut",
+  "go-to-multivolume": "Zum Gesamtwerk",
   "go-to-periodical": "Zur Zeitschrift",
   "page--number": "Seitenzahl",
   "current-page-input--arialabel": "Aktuelle Seitenzahl",

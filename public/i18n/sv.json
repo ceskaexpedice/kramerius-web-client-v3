@@ -464,6 +464,7 @@
   "search-results--tooltip": "Tillbaka till sökresultaten",
   "go-to-volume--tooltip": "Gå till tidskriften",
   "go-to-monograph": "Gå till bokkonvolutet",
+  "go-to-multivolume": "Gå till hela verket",
   "go-to-periodical": "Gå till tidskriften",
   "page--number": "Sidnummer",
   "current-page-input--arialabel": "Aktuellt sidnummer",

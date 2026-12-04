@@ -28,6 +28,7 @@ import { RecordInfoService } from '../../../shared/services/record-info.service'
 import { Metadata } from '../../../shared/models/metadata.model';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { DocumentTypeEnum } from '../../constants/document-type';
+import { canHaveVolumes } from '../../../shared/utils/multivolume';
 import { loadPeriodical, loadPeriodicalItems } from '../../periodical/state/periodical-detail/periodical-detail.actions';
 import { SolrSortDirections, SolrSortFields } from '../../../core/solr/solr-helpers';
 import { IIIFViewerService } from '../../../shared/services/iiif-viewer.service';
@@ -737,7 +738,11 @@ export class DetailViewService {
         return;
       }
       // No page param - default to first page
-      const isMonographUnit = this.pages.some(page => page.model === DocumentTypeEnum.monographunit || page.model === DocumentTypeEnum.periodicalvolume || page.model === DocumentTypeEnum.periodicalitem);
+      // Children that are volumes/issues mean a multi-volume work or periodical — the
+      // page redirects to its volumes list, so no default page is set. A
+      // sheetmusic/map/graphic child is a volume of a multi-volume work (#136).
+      const isMonographUnit = this.pages.some(page => page.model === DocumentTypeEnum.monographunit || page.model === DocumentTypeEnum.periodicalvolume || page.model === DocumentTypeEnum.periodicalitem
+        || canHaveVolumes(page.model) && page.model !== DocumentTypeEnum.monograph);
       if (this._pages().length > 0 && !isMonographUnit) {
         // Inside a convolute the reader holds every bound work's pages, so index
         // 0 is the first page of the *first* work. Start at the opened work's own

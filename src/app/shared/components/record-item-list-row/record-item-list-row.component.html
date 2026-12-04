@@ -84,7 +84,7 @@
 
   <td *ngIf="column.id === 'doctype'">
 
-    <app-model-badge [model]="getColumnValue(column)" [monographUnitCount]="record.monographUnitCount || 0" [partNumber]="record.partNumber" [showUnitDetails]="true"></app-model-badge>
+    <app-model-badge [model]="getColumnValue(column)" [monographUnitCount]="record.monographUnitCount || 0" [parentModel]="record.ownParentModel" [partNumber]="record.partNumber" [showUnitDetails]="true"></app-model-badge>
   </td>
 
   <td *ngIf="column.renderType === ColumnRenderType.TEXT &&
