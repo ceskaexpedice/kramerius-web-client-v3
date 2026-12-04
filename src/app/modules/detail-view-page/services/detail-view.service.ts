@@ -278,6 +278,29 @@ export class DetailViewService {
     return this._pages().filter(p => p.model === DocumentTypeEnum.page).length;
   }
 
+  /**
+   * Images of a sound recording, as its image grid shows them: pages AND the
+   * carrier scans of its sound units (any item with a JPEG). The pager over that
+   * grid must count and step through exactly these — counting only `page`
+   * models showed "00" for a record whose images all sit on its sound units.
+   */
+  get recordingImages(): Page[] {
+    return this.filterJpegPages(this._pages());
+  }
+
+  /** 0-based position of the current item among `recordingImages` (0 when it is not an image). */
+  get currentRecordingImageIndex(): number {
+    const current = this._pages()[this._currentPageIndex()];
+    return Math.max(0, this.recordingImages.findIndex(p => p.pid === current?.pid));
+  }
+
+  /** Opens the `index`-th (0-based) recording image. */
+  goToRecordingImage(index: number): void {
+    const target = this.recordingImages[index];
+    if (!target) return;
+    this.goToPage(this._pages().findIndex(p => p.pid === target.pid));
+  }
+
   get articles() {
     return this._articles();
   }

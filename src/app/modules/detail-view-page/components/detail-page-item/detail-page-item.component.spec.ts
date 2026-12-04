@@ -138,3 +138,25 @@ describe('DetailPageItemComponent (OnPush)', () => {
     expect(anchor().classList).toContain('admin-selected');
   });
 });
+
+/** Sound documents (#135): a cover is the record's sleeve ("obal"), not book boards. */
+describe('DetailPageItemComponent pageTypeKey', () => {
+  const key = (type: 'recording' | 'page', pageType: string) => {
+    const c = Object.create(DetailPageItemComponent.prototype) as DetailPageItemComponent;
+    c.type = type;
+    c.pageType = pageType;
+    return c.pageTypeKey;
+  };
+
+  it('uses the sound label for covers in a recording grid', () => {
+    expect(key('recording', 'cover')).toBe('page_type.sound.cover');
+    expect(key('recording', 'FrontCover')).toBe('page_type.sound.frontcover');
+    expect(key('recording', 'backCover')).toBe('page_type.sound.backcover');
+  });
+
+  it('keeps the regular label elsewhere', () => {
+    expect(key('page', 'cover')).toBe('page_type.cover');
+    expect(key('recording', 'imgDisc')).toBe('page_type.imgdisc');
+    expect(key('recording', 'booklet')).toBe('page_type.booklet');
+  });
+});

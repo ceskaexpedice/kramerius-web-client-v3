@@ -13,6 +13,9 @@ export interface PreviewClickEvent {
   imageUrl: string;
 }
 
+/** Page types whose label differs on a sound document (cover = its sleeve). */
+const SOUND_PAGE_TYPES = new Set(['cover', 'frontcover', 'backcover']);
+
 @Component({
   selector: 'app-detail-page-item',
   imports: [
@@ -56,6 +59,18 @@ export class DetailPageItemComponent {
 
   // Page type label (e.g. 'normalpage', 'titlepage', etc.)
   @Input() pageType: string = '';
+
+  /**
+   * Translation key of the page-type label. A sound document's cover is its
+   * sleeve/case ("obal"), not book boards ("desky"), so the image grid of a
+   * recording uses the sound-specific labels where they exist (NDK sound standard, #135).
+   */
+  get pageTypeKey(): string {
+    const type = (this.pageType || '').toLowerCase();
+    return this.type === 'recording' && SOUND_PAGE_TYPES.has(type)
+      ? `page_type.sound.${type}`
+      : `page_type.${type}`;
+  }
 
   // Show preview button
   @Input() showPreviewButton: boolean = false;
