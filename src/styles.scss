@@ -27,6 +27,13 @@ body {
   scroll-behavior: auto !important;
 }
 
+// No double-tap zoom of the whole page on touch devices (#217): tapping e.g. the
+// page arrows twice zoomed the UI, and zooming back out was awkward. Pinch zoom
+// and panning stay (accessibility); the document viewers handle their own zoom.
+html {
+  touch-action: manipulation;
+}
+
 // Desktop UI density: the interface is laid out 10% smaller on desktop-sized,
 // mouse-driven screens, exactly like setting the browser zoom to 90%. Phones and
 // tablets (touch) keep 100%. Viewport units are written as
