@@ -60,3 +60,37 @@
 :host ::ng-deep .openseadragon-canvas {
   outline: none !important;
 }
+
+// Page change in progress (#215): a small spinner over the viewer while the old
+// page is still showing. It never takes input, so panning and swiping go on.
+.iiif-viewer-page-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-bg-base, #fff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid transparent;
+    border-top-color: var(--color-primary);
+    border-radius: 50%;
+    animation: iiif-viewer-page-loading-spin 0.8s linear infinite;
+  }
+}
+
+@keyframes iiif-viewer-page-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
