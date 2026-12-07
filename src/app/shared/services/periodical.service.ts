@@ -289,7 +289,10 @@ export class PeriodicalService extends BaseFilterService {
 
     let page = 1;
     if (!this._pageReset()) {
-      page = Number(params && params['page']) || this._page();
+      // The URL is the source of truth: every paging action writes ?page. Falling back
+      // to the stored page would carry it over from a previously opened periodical
+      // (the service outlives the route) and request a page past the results (#219).
+      page = Number(params && params['page']) || 1;
     } else {
       this._pageReset.set(false);
       this.goToPage(page);
