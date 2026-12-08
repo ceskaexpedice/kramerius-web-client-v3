@@ -22,7 +22,7 @@ import { DocumentInfo } from '../../shared/models/document-info';
 import { DisplayConfigService } from '../../shared/services/display-config.service';
 import { CdkSourceService } from '../../shared/services/cdk-source.service';
 import { ConfigService } from '../config/config.service';
-import { SKIP_ERROR_INTERCEPTOR } from '../services/http-context-tokens';
+import { SKIP_CACHE, SKIP_ERROR_INTERCEPTOR } from '../services/http-context-tokens';
 
 /** A parent pid, or every volume of a periodical (see buildPeriodicalChildrenQuery). */
 export type PeriodicalChildrenParent = string | { issuesOfRoot: string };
@@ -993,6 +993,26 @@ export class SolrService {
       context: new HttpContext().set(SKIP_ERROR_INTERCEPTOR, true)
     }).pipe(
       map(res => res.response?.docs?.map((doc: any) => doc['title.search']) ?? [])
+    );
+  }
+
+  /**
+   * Licenses an object inherits from its ancestors (Solr `licenses_of_ancestors`).
+   * Used by the admin license dialog, which otherwise only sees the object's own licenses.
+   * Not cached: after an admin change and reindex the dialog must show the new state.
+   */
+  getLicensesOfAncestors(pid: string): Observable<string[]> {
+    const params = this.createHttpParams({
+      q: `pid:"${pid}"`,
+      fl: 'pid,licenses_of_ancestors',
+      rows: '1',
+      wt: 'json',
+    });
+    return this.http.get<any>(this.API_URL, {
+      params,
+      context: new HttpContext().set(SKIP_ERROR_INTERCEPTOR, true).set(SKIP_CACHE, true)
+    }).pipe(
+      map(res => res.response?.docs?.[0]?.['licenses_of_ancestors'] ?? [])
     );
   }
 

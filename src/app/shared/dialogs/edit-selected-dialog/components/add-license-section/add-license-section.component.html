@@ -10,6 +10,7 @@
     </div>
 
       <div class="licenses-selection selected-dialog--section">
+        <app-inherited-licenses [selectedIds]="selectedIds"></app-inherited-licenses>
         <app-licenses-list
           [title]="'select-licenses-to-add' | translate"
           [selectedLicenses]="selectedLicenses"

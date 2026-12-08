@@ -379,6 +379,7 @@
   "remove--button-label": "Eemalda",
   "select-licenses-to-add": "Valige lisatavad litsentsid",
   "select-licenses-to-remove": "Valige eemaldatavad litsentsid",
+  "inherited-licenses-label": "Päritud litsentsid",
   "search-licenses-placeholder": "Alustage tippimist...",
   "selected-objects--count": "Valitud objektid",
   "loading-collections": "Kogude laadimine...",

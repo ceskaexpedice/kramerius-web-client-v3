@@ -396,6 +396,7 @@
   "remove--button-label": "Entfernen",
   "select-licenses-to-add": "Hinzuzufügende Lizenzen auswählen",
   "select-licenses-to-remove": "Zu entfernende Lizenzen auswählen",
+  "inherited-licenses-label": "Geerbte Lizenzen",
   "search-licenses-placeholder": "Beginnen Sie zu tippen...",
   "selected-objects--count": "Ausgewählte Objekte",
   "loading-collections": "Sammlungen werden geladen...",

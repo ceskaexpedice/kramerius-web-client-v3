@@ -379,6 +379,7 @@
   "remove--button-label": "移除",
   "select-licenses-to-add": "选择要添加的许可",
   "select-licenses-to-remove": "选择要移除的许可",
+  "inherited-licenses-label": "继承的许可",
   "search-licenses-placeholder": "开始输入…",
   "selected-objects--count": "已选对象",
   "loading-collections": "正在加载馆藏…",

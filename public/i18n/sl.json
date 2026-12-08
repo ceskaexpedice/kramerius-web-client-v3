@@ -379,6 +379,7 @@
   "remove--button-label": "Odstrani",
   "select-licenses-to-add": "Izberite licence za dodajanje",
   "select-licenses-to-remove": "Izberite licence za odstranitev",
+  "inherited-licenses-label": "Podedovane licence",
   "search-licenses-placeholder": "Začnite tipkati...",
   "selected-objects--count": "Izbrani objekti",
   "loading-collections": "Nalaganje zbirk...",

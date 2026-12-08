@@ -379,6 +379,7 @@
   "remove--button-label": "Pašalinti",
   "select-licenses-to-add": "Pasirinkite pridedamas licencijas",
   "select-licenses-to-remove": "Pasirinkite šalinamas licencijas",
+  "inherited-licenses-label": "Paveldėtos licencijos",
   "search-licenses-placeholder": "Pradėkite rašyti...",
   "selected-objects--count": "Pasirinkti objektai",
   "loading-collections": "Įkeliamos kolekcijos...",

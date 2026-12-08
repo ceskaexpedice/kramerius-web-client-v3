@@ -6,6 +6,7 @@ import {Observable, forkJoin} from 'rxjs';
 import {Store} from '@ngrx/store';
 import {selectLicensesTotalCount} from '../../../../state/licenses/licenses.selectors';
 import {AdminLicensesService} from '../../../../../core/admin/admin-licenses.service';
+import {InheritedLicensesComponent} from '../inherited-licenses/inherited-licenses.component';
 
 export interface RemoveLicenseSectionData {
   selectedIds: string[];
@@ -19,6 +20,7 @@ export interface RemoveLicenseSectionData {
     CommonModule,
     TranslatePipe,
     LicensesListComponent,
+    InheritedLicensesComponent,
   ],
   templateUrl: './remove-license-section.component.html',
   styleUrls: ['./remove-license-section.component.scss', '../edit-selected-dialog-section.scss']

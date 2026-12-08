@@ -379,6 +379,7 @@
   "remove--button-label": "Ta bort",
   "select-licenses-to-add": "Välj licenser att lägga till",
   "select-licenses-to-remove": "Välj licenser att ta bort",
+  "inherited-licenses-label": "Ärvda licenser",
   "search-licenses-placeholder": "Börja skriva...",
   "selected-objects--count": "Valda objekt",
   "loading-collections": "Läser in samlingar...",

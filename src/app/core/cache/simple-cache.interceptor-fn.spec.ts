@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { clearSimpleCache, simpleCacheInterceptor } from './simple-cache.interceptor-fn';
+import { SKIP_CACHE } from '../services/http-context-tokens';
 
 describe('simpleCacheInterceptor', () => {
   let http: HttpClient;
@@ -39,6 +40,27 @@ describe('simpleCacheInterceptor', () => {
   // Each consumer of a page's OCR (viewer text layer, metadata dialog, TTS, AI
   // panel, in-document search) tags its request with its own
   // X-Kramerius-Intent; a localStorage hit would hide every one after the first.
+  // An admin who adds or removes a license must see the new state when the
+  // dialog is opened again, not a day-old answer from localStorage.
+  it('never caches the admin API', () => {
+    const url = 'https://api/search/api/admin/v7.0/items/uuid:1/licenses';
+    getTwice(url);
+    const second = ctrl.match(url);
+    expect(second.length).toBe(1);
+    second[0].flush({ licenses: [] });
+  });
+
+  it('skips the cache for a request flagged with SKIP_CACHE', () => {
+    const url = 'https://api/search/api/client/v7.0/search?q=pid:1';
+    const context = new HttpContext().set(SKIP_CACHE, true);
+    http.get(url, { context }).subscribe();
+    ctrl.expectOne(url).flush({ ok: true });
+    http.get(url, { context }).subscribe();
+    const second = ctrl.match(url);
+    expect(second.length).toBe(1);
+    second[0].flush({ ok: true });
+  });
+
   it('never caches ALTO', () => {
     getTwice('https://api/items/uuid:1/ocr/alto', 'text');
     const second = ctrl.match('https://api/items/uuid:1/ocr/alto');

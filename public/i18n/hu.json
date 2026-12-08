@@ -379,6 +379,7 @@
   "remove--button-label": "Eltávolítás",
   "select-licenses-to-add": "Válassza ki a hozzáadandó licenceket",
   "select-licenses-to-remove": "Válassza ki az eltávolítandó licenceket",
+  "inherited-licenses-label": "Örökölt licencek",
   "search-licenses-placeholder": "Kezdjen el gépelni...",
   "selected-objects--count": "Kiválasztott objektumok",
   "loading-collections": "Gyűjtemények betöltése...",
