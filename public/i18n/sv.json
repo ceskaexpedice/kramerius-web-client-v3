@@ -122,6 +122,7 @@
   "licenses.facet": "Licens",
   "cdk.collection": "Källa",
   "cdk.all-sources": "Alla källor",
+  "cdk.source-disabled": "Biblioteket {{source}} är tillfälligt otillgängligt.",
   "show-licenses-label": "Visa licenser",
   "hide-licenses-label": "Dölj licenser",
   "all-label": "Alla",

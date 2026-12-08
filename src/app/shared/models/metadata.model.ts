@@ -3,6 +3,7 @@ import { Article } from './article.model';
 import { PeriodicalItem } from './periodicalItem.model';
 import { InternalPart } from './internal_part.model';
 import { selectPrimaryLicense } from '../../core/solr/solr-misc';
+import { enabledCdkCollections } from '../utils/cdk-source-status';
 
 export class Metadata {
   public context: any = {};
@@ -292,7 +293,9 @@ export function fromSolrToMetadata(doc: any, currentLang: string = 'cs'): Metada
   metadata.ownParentPid = doc['own_parent.pid'] ?? '';
   metadata.ownParentModel = doc['own_parent.model'] ?? '';
 
-  metadata.cdkCollections = doc['cdk.collection'] ?? [];
+  // Switched-off member libraries (outages) are left out entirely: not offered
+  // in the source selector and never picked as the document's source.
+  metadata.cdkCollections = enabledCdkCollections(doc['cdk.collection']);
   metadata.cdkLeader = doc['cdk.leader'] ?? '';
   metadata.cdkLicenses = doc['cdk.licenses'] ?? [];
 

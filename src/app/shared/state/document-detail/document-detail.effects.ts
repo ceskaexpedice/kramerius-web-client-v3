@@ -18,6 +18,7 @@ import { loadPagesWithSourceFallback, pickCdkCollection } from '../../utils/cdk-
 import { LibraryContextService } from '../../services/library-context.service';
 import { UserService } from '../../services/user.service';
 import { CdkSourceService } from '../../services/cdk-source.service';
+import { enabledCdkCollections } from '../../utils/cdk-source-status';
 
 @Injectable()
 export class DocumentDetailEffects {
@@ -82,7 +83,7 @@ export class DocumentDetailEffects {
     return this.solr.getDetailItem(uuid).pipe(
       withLatestFrom(this.store.select(selectRouterQueryParams)),
       switchMap(([detailItem, queryParams]) => {
-        const collections: string[] = detailItem?.['cdk.collection'] ?? [];
+        const collections: string[] = enabledCdkCollections(detailItem?.['cdk.collection']);
         const cdkCollection = pickCdkCollection(
           queryParams?.['source'] || this.cdkSource.rememberedForRoot(detailItem?.['root.pid']),
           detailItem?.['cdk.leader'],

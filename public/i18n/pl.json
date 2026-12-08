@@ -122,6 +122,7 @@
   "licenses.facet": "Licencja",
   "cdk.collection": "Źródło",
   "cdk.all-sources": "Wszystkie źródła",
+  "cdk.source-disabled": "Biblioteka {{source}} jest tymczasowo niedostępna.",
   "show-licenses-label": "Pokaż licencje",
   "hide-licenses-label": "Ukryj licencje",
   "all-label": "Wszystko",

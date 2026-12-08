@@ -122,6 +122,7 @@
   "licenses.facet": "许可",
   "cdk.collection": "来源",
   "cdk.all-sources": "所有来源",
+  "cdk.source-disabled": "图书馆 {{source}} 暂时不可用。",
   "show-licenses-label": "显示许可",
   "hide-licenses-label": "隐藏许可",
   "all-label": "全部",

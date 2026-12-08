@@ -122,6 +122,7 @@
   "licenses.facet": "Licencija",
   "cdk.collection": "Šaltinis",
   "cdk.all-sources": "Visi šaltiniai",
+  "cdk.source-disabled": "Biblioteka {{source}} laikinai nepasiekiama.",
   "show-licenses-label": "Rodyti licencijas",
   "hide-licenses-label": "Slėpti licencijas",
   "all-label": "Visi",

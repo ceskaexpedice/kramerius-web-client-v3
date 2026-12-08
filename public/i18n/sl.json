@@ -122,6 +122,7 @@
   "licenses.facet": "Licenca",
   "cdk.collection": "Vir",
   "cdk.all-sources": "Vsi viri",
+  "cdk.source-disabled": "Knjižnica {{source}} je začasno nedosegljiva.",
   "show-licenses-label": "Prikaži licence",
   "hide-licenses-label": "Skrij licence",
   "all-label": "Vse",

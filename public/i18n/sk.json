@@ -122,6 +122,7 @@
   "licenses.facet": "Licencia",
   "cdk.collection": "Zdroj",
   "cdk.all-sources": "Všetky zdroje",
+  "cdk.source-disabled": "Knižnica {{source}} je dočasne nedostupná.",
   "show-licenses-label": "Zobraziť licencie",
   "hide-licenses-label": "Skrýt licence",
   "all-label": "Všetko",

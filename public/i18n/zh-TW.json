@@ -122,6 +122,7 @@
   "licenses.facet": "授權",
   "cdk.collection": "來源",
   "cdk.all-sources": "所有來源",
+  "cdk.source-disabled": "圖書館 {{source}} 暫時無法使用。",
   "show-licenses-label": "顯示授權",
   "hide-licenses-label": "隱藏授權",
   "all-label": "全部",

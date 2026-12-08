@@ -122,6 +122,7 @@
   "licenses.facet": "Licenc",
   "cdk.collection": "Forrás",
   "cdk.all-sources": "Összes forrás",
+  "cdk.source-disabled": "A(z) {{source}} könyvtár átmenetileg nem érhető el.",
   "show-licenses-label": "Licencek megjelenítése",
   "hide-licenses-label": "Licencek elrejtése",
   "all-label": "Összes",

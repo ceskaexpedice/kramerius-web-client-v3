@@ -122,6 +122,7 @@
   "licenses.facet": "Litsents",
   "cdk.collection": "Allikas",
   "cdk.all-sources": "Kõik allikad",
+  "cdk.source-disabled": "Raamatukogu {{source}} on ajutiselt kättesaamatu.",
   "show-licenses-label": "Näita litsentse",
   "hide-licenses-label": "Peida litsentsid",
   "all-label": "Kõik",

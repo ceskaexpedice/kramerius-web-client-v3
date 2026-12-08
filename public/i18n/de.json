@@ -125,6 +125,7 @@
   "licenses.facet": "Lizenz",
   "cdk.collection": "Quelle",
   "cdk.all-sources": "Alle Quellen",
+  "cdk.source-disabled": "Die Bibliothek {{source}} ist vorübergehend nicht verfügbar.",
   "show-licenses-label": "Lizenzen anzeigen",
   "hide-licenses-label": "Lizenzen ausblenden",
   "all-label": "Alle",
