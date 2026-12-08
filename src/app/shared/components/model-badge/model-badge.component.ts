@@ -3,6 +3,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { NgClass } from '@angular/common';
 import { DocumentTypeEnum } from '../../../modules/constants/document-type';
 import { CdkTooltipDirective } from '../../directives/cdk-tooltip/cdk-tooltip.directive';
+import { canHaveVolumes, isVolume } from '../../utils/multivolume';
 
 const MODELS_WITH_SHORT_LABEL = new Set<string>([
   'soundrecording',
@@ -29,12 +30,21 @@ export class ModelBadgeComponent {
    * "part of a multivolume" tooltip. Used on listing cards/rows; off elsewhere.
    */
   @Input() showUnitDetails: boolean = false;
+  /**
+   * Model of the record's parent. A sheetmusic/map/graphic whose parent has the
+   * same model is a volume of a multi-volume work (#136) and is badged like a
+   * monograph unit ("Díl (2/n)").
+   */
+  @Input() parentModel?: string | null;
 
   getLabelKey(): string {
     if (!this.model) return '';
     // A multivolume monograph (a monograph that has units) is labelled in plural.
     if (this.isMultivolumeMonograph()) {
-      return 'monograph-multivolume-label';
+      return `${this.model.toLowerCase()}-multivolume-label`;
+    }
+    if (this.isMonographUnit()) {
+      return DocumentTypeEnum.monographunit;
     }
     if (this.compact && MODELS_WITH_SHORT_LABEL.has(this.model)) {
       return `${this.model}-short`;
@@ -48,19 +58,19 @@ export class ModelBadgeComponent {
     if (!this.model) return false;
     const modelKey = this.model.toLowerCase();
     return (
-      (modelKey === DocumentTypeEnum.monograph || modelKey === DocumentTypeEnum.monographunit || modelKey === DocumentTypeEnum.convolute) &&
+      (canHaveVolumes(modelKey) || modelKey === DocumentTypeEnum.monographunit || modelKey === DocumentTypeEnum.convolute) &&
       this.monographUnitCount > 0
     );
   }
 
-  /** True for a single volume (unit) of a multivolume monograph. */
+  /** True for a single volume of a multi-volume work (monograph unit, or a same-model volume — #136). */
   isMonographUnit(): boolean {
-    return !!this.model && this.model.toLowerCase() === DocumentTypeEnum.monographunit;
+    return !!this.model && isVolume(this.model.toLowerCase(), this.parentModel);
   }
 
-  /** True for the multivolume monograph root (a monograph that has units). */
+  /** True for the title of a multi-volume work (a book/sheet music/map/graphic that has volumes). */
   isMultivolumeMonograph(): boolean {
-    return !!this.model && this.model.toLowerCase() === DocumentTypeEnum.monograph && this.monographUnitCount > 0;
+    return !!this.model && canHaveVolumes(this.model.toLowerCase()) && !this.isMonographUnit() && this.monographUnitCount > 0;
   }
 
   /** Whether the unit has a part number to display in the badge. */

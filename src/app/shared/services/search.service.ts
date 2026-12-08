@@ -244,7 +244,8 @@ export class SearchService extends BaseFilterService {
 
     const queryParams: any = {
       query: this._searchTerm(),
-      page: this._page(),
+      // A new facet search starts on the first page, not on the page of the previous search.
+      page: 1,
       pageSize: this._pageSize(),
       sortBy: this._sortBy(),
       sortDirection: this._sortDirection()
@@ -444,7 +445,7 @@ export class SearchService extends BaseFilterService {
     // If no params exist, add default params to URL
     if (Object.keys(params).length === 0) {
       const defaultParams = {
-        page: this._page(),
+        page: 1,
         pageSize: this._pageSize(),
         sortBy: this._sortBy(),
         sortDirection: this._sortDirection()
@@ -488,7 +489,10 @@ export class SearchService extends BaseFilterService {
     let page = 1;
 
     if (!this._pageReset()) {
-      page = Number(params['page']) || this._page();
+      // The URL is the source of truth: every paging action writes ?page. Falling back
+      // to the stored page would carry it over from an earlier search (the service is
+      // a root singleton) and request a page past the results (#219).
+      page = Number(params['page']) || 1;
     } else {
       this._pageReset.set(false);
       const paramsPage = Number(params['page']);

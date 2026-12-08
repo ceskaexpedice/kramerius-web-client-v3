@@ -34,13 +34,16 @@ export class AppLoaderService {
   async appInit(): Promise<void> {
 
     try {
-      // 1. Check if we're in OAuth callback flow
+      // 1. Restore a stored session into the store. Also on the OAuth callback:
+      // when it is reached with a session already stored (e.g. logging in again
+      // while Keycloak's SSO session answers at once), the callback guard just
+      // forwards, and without this the header kept showing "Log in" (#218).
+      this.checkAuthStatus();
+
+      // 2. Check if we're in OAuth callback flow
       if (this.isOAuthCallback()) {
         return;
       }
-
-      // 2. Check authentication status for session restoration
-      this.checkAuthStatus();
 
       // 4. Other initialization tasks can be added here
       await this.loadAppConfig();

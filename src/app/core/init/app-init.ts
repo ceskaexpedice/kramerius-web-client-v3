@@ -4,6 +4,8 @@ import { UserService } from '../../shared/services/user.service';
 import { AnalyticsService } from '../../shared/services/analytics.service';
 import { initLicenseConfig } from '../solr/solr-misc';
 import { SolrQueryBuilder } from '../solr/solr-query-builder';
+import { renderBootError } from './boot-error';
+import { CdkSourceStatusService } from '../../shared/services/cdk-source-status.service';
 
 /**
  * APP_INITIALIZER factory.
@@ -13,17 +15,15 @@ export function initApp(
   envService: EnvironmentService,
   configService: ConfigService,
   userService: UserService,
-  analyticsService: AnalyticsService
+  analyticsService: AnalyticsService,
+  cdkSourceStatus: CdkSourceStatusService,
 ) {
   return async () => {
     await envService.load();
     try {
       await configService.load();
     } catch (err) {
-      document.body.innerHTML =
-        '<div style="font-family:sans-serif;padding:2rem;color:#b00">' +
-        'Chyba: konfiguráciu sa nepodarilo načítať (config-main.json).' +
-        '</div>';
+      renderBootError();
       throw err;
     }
     // Analytics is config-driven (integrations.analytics); a no-op when the
@@ -32,6 +32,12 @@ export function initApp(
 
     initLicenseConfig(configService);
     SolrQueryBuilder.setConfiguredModels(configService.getConfig().search?.doctypes || []);
+
+    // CDK member libraries can be switched off (outages); know which before the
+    // first document picks its source. Fail-open and time-boxed inside init().
+    if (configService.isCdk()) {
+      await cdkSourceStatus.init();
+    }
 
     // Load the user session AFTER config is applied, so the request targets the
     // configured backend (api.baseUrl) and _licenses is populated before any

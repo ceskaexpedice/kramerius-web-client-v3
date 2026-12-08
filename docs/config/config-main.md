@@ -26,6 +26,7 @@ Konfigurace knihovny leží přímo v adresáři `public/local-config/`. Kód kn
   "ui": {},
   "export": {},
   "locks": {},
+  "coverAndContentRule": {},
   "viewer": {},
   "search": {},
   "pages": [],
@@ -254,6 +255,28 @@ Samotné parametry zámku se nastavují v administraci Krameria u každé zámko
 | `maxReaders` | Kolik čtenářů může mít zámek současně; nad limit backend vrací 409. |
 
 `idleTimeoutSec` má smysl jen tehdy, když je kratší než `maxInterval` licence. Jinak zámek dřív obnoví backend a uvolnění pro nečinnost nikdy nenastane.
+
+---
+
+## `coverAndContentRule` — zpřístupnění obálek a obsahu
+
+Backend zpřístupňuje u neveřejných titulů některé strany (obálka, titulní strana, obsah) runtime licencí `cover-and-content`. Ta se vyhodnocuje až pro konkrétní stranu (`items/{pid}/info`), takže v náhledech zamčeného dokumentu by se taková strana ukázala jako odemčená až po jejím otevření. Pokud je pravidlo nastavené, klient ho uplatní předem a odpovídající strany označí jako odemčené hned. Když backend při otevření strany žádnou licenci nevrátí, strana se znovu zamkne.
+
+```json
+"coverAndContentRule": {
+  "pageTypes": ["frontCover", "titlePage", "tableOfContents", "frontJacket", "jacket"],
+  "rootModels": ["monograph"],
+  "excludedSources": ["kkp", "nulk"]
+}
+```
+
+| Pole | Povinné | Popis |
+|---|---|---|
+| `pageTypes` | ano | Typy stran (`page.type` v Solru), které pravidlo zpřístupňuje. Velikost písmen se nerozlišuje (`TitlePage` = `titlePage`). |
+| `rootModels` | ano | Typy titulů (model kořene), pro které pravidlo platí. |
+| `excludedSources` | ne | Členské knihovny ČDK (`cdk.collection`), u kterých pravidlo neplatí. |
+
+Pravidlo musí odpovídat pravidlu aktivnímu v backendu. Bez bloku je funkce vypnutá — tak to nechte u Krameria, který obálky nezpřístupňuje, jinak by obálky vypadaly jako odemčené, i když nejsou. Hodnoty výše odpovídají chování ČDK zjištěnému z API (12/2026).
 
 ---
 

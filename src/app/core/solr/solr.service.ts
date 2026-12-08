@@ -22,10 +22,13 @@ import { DocumentInfo } from '../../shared/models/document-info';
 import { DisplayConfigService } from '../../shared/services/display-config.service';
 import { CdkSourceService } from '../../shared/services/cdk-source.service';
 import { ConfigService } from '../config/config.service';
-import { SKIP_ERROR_INTERCEPTOR } from '../services/http-context-tokens';
+import { SKIP_CACHE, SKIP_ERROR_INTERCEPTOR } from '../services/http-context-tokens';
 
 /** A parent pid, or every volume of a periodical (see buildPeriodicalChildrenQuery). */
 export type PeriodicalChildrenParent = string | { issuesOfRoot: string };
+
+/** Models a volume of a multi-volume work can have (#136). */
+const VOLUME_MODELS_CLAUSE = `(model:${DocumentTypeEnum.monographunit} OR model:${DocumentTypeEnum.sheetmusic} OR model:${DocumentTypeEnum.map} OR model:${DocumentTypeEnum.graphic})`;
 
 @Injectable({ providedIn: 'root' })
 export class SolrService {
@@ -594,7 +597,9 @@ export class SolrService {
       ...SolrQueryBuilder.sortBy(sortBy, sortDirection),
       ...SolrQueryBuilder.pagination(page, pageCount),
       ...SolrQueryBuilder.highlight(),
-      fq: `(model:${DocumentTypeEnum.page} OR model:${DocumentTypeEnum.monographunit})`
+      // Volumes are monograph units, or sheetmusic/map/graphic records under a
+      // root of the same model (#136) — the root itself is excluded below.
+      fq: `(model:${DocumentTypeEnum.page} OR ${VOLUME_MODELS_CLAUSE})`
     };
 
     const escapedRoot = SolrQueryBuilder.escapeSolrQuery(rootUuid);
@@ -603,10 +608,11 @@ export class SolrService {
       SolrQueryBuilder.buildSearchClause(query),
       SolrQueryBuilder.buildPageTextGuard(query),
       // Boost units (title matches) over individual pages, like the periodical search.
-      `(model:${DocumentTypeEnum.monographunit}^2 OR model:${DocumentTypeEnum.page}^0.001)`
+      `(${VOLUME_MODELS_CLAUSE}^2 OR model:${DocumentTypeEnum.page}^0.001)`
     ].filter(Boolean).join(' AND ');
 
     let params = this.createHttpParams(paramsObject).set('q', q);
+    params = params.append('fq', `-pid:${escapedRoot}`);
     this.buildFqParams(filters, facetOperators).forEach(fq => params = params.append('fq', fq));
 
     // Add availability filter with tag if active
@@ -990,6 +996,26 @@ export class SolrService {
     );
   }
 
+  /**
+   * Licenses an object inherits from its ancestors (Solr `licenses_of_ancestors`).
+   * Used by the admin license dialog, which otherwise only sees the object's own licenses.
+   * Not cached: after an admin change and reindex the dialog must show the new state.
+   */
+  getLicensesOfAncestors(pid: string): Observable<string[]> {
+    const params = this.createHttpParams({
+      q: `pid:"${pid}"`,
+      fl: 'pid,licenses_of_ancestors',
+      rows: '1',
+      wt: 'json',
+    });
+    return this.http.get<any>(this.API_URL, {
+      params,
+      context: new HttpContext().set(SKIP_ERROR_INTERCEPTOR, true).set(SKIP_CACHE, true)
+    }).pipe(
+      map(res => res.response?.docs?.[0]?.['licenses_of_ancestors'] ?? [])
+    );
+  }
+
   getPeriodicals(): Observable<SearchDocument[]> {
     const paramsObject = {
       ...SolrQueryBuilder.baseParams(),
@@ -1163,7 +1189,7 @@ export class SolrService {
 
     let params = new HttpParams()
       .set('q', query)
-      .set('fl', 'date.str, pid, accessibility,model,part.number.str,issue.type.code,date_range_start.day,date_range_start.month,date_range_start.year,date_range_end.day,date_range_end.month,date_range_end.year,licenses,contains_licenses,licenses.facet, root.pid, own_parent.pid')
+      .set('fl', 'date.str, pid, accessibility,model,part.number.str,part.name,issue.type.code,date_range_start.day,date_range_start.month,date_range_start.year,date_range_end.day,date_range_end.month,date_range_end.year,licenses,contains_licenses,licenses.facet, root.pid, own_parent.pid')
       .set('start', String(Math.max(0, start)))
       .set('rows', String(Math.max(1, rows)))
       .set('sort', `date.min ${dir}, part.number.sort ${dir}, model asc, issue.type.sort asc`)
@@ -1202,7 +1228,7 @@ export class SolrService {
     // Build HttpParams so we can safely add repeated `fq` keys
     let params = new HttpParams()
       .set('q', query)
-      .set('fl', 'date.str, pid, accessibility,model,part.number.str,issue.type.code,date_range_start.day,date_range_start.month,date_range_start.year,date_range_end.day,date_range_end.month,date_range_end.year,licenses,contains_licenses,licenses.facet, root.pid, own_parent.pid')
+      .set('fl', 'date.str, pid, accessibility,model,part.number.str,part.name,issue.type.code,date_range_start.day,date_range_start.month,date_range_start.year,date_range_end.day,date_range_end.month,date_range_end.year,licenses,contains_licenses,licenses.facet, root.pid, own_parent.pid')
       .set('rows', '10000')
       .set('sort', 'date.min asc, part.number.sort asc, model asc, issue.type.sort asc')
       .set('wt', 'json');
@@ -1235,7 +1261,7 @@ export class SolrService {
     let httpParams = new HttpParams({
       fromObject: {
         q: query,
-        fl: 'pid,accessibility,model,title.search,date.str,licenses,contains_licenses,licenses_of_ancestors,page.type,page.number,page.placement,track.length,root.pid,root.title,authors,ds.img_full.mime,part.number.sort,own_parent.pid',
+        fl: 'pid,accessibility,model,title.search,date.str,licenses,contains_licenses,licenses_of_ancestors,page.type,page.number,page.placement,track.length,root.pid,root.title,authors,ds.img_full.mime,part.number.sort,own_parent.pid,own_parent.model',
         rows: '10000',
         sort
       }

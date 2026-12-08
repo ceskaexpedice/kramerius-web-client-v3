@@ -36,6 +36,7 @@ import { resolveLoginLinks } from '../../utils/resolve-login-links';
 import { ALL_SOURCES } from '../../utils/cdk-source.constants';
 import { RecordHandlerService } from '../../services/record-handler.service';
 import { DocumentTypeEnum } from '../../../modules/constants/document-type';
+import { isVolumeOfRoot } from '../../utils/multivolume';
 import { CdkTooltipDirective } from '../../directives';
 import { AppTranslationService } from '../../translation/app-translation.service';
 import { SettingsService } from '../../../modules/settings/settings.service';
@@ -47,6 +48,7 @@ import { MetadataGroupComponent } from './metadata-group/metadata-group.componen
 import { CopyButtonComponent } from '../copy-button/copy-button.component';
 import { PeriodicalNeighborsComponent } from './periodical-neighbors/periodical-neighbors.component';
 import { MetadataPairDirective } from './metadata-pair.directive';
+import { withAlternativeNumber } from '../../utils/issue-part-label';
 
 @Component({
   selector: 'app-metadata-section',
@@ -229,6 +231,8 @@ export class MetadataSection implements OnInit, OnChanges {
 
     for (const t of titles) {
       if (t.type !== 'alternative') continue;
+      // An alternative titleInfo holding only a parallel number (#130) is not a title.
+      if (!t.mainTitle().trim() && !t.subTitle) continue;
 
       let text = t.mainTitle().trim();
       if (t.subTitle) text += `: ${t.subTitle}`;
@@ -563,6 +567,11 @@ export class MetadataSection implements OnInit, OnChanges {
       this.mergeMissing(baseMods, this.metadata);
     }
 
+    // Mutational-edition mark (#131) belongs to this issue's own MODS, never to the root's.
+    baseMods.mutationalEdition = modsData.mutationalEdition ?? '';
+    // Same for the alternative (parallel) number of this issue/volume (#130).
+    baseMods.alternativeNumber = modsData.alternativeNumber ?? '';
+
     // Merge the full Solr document: MODS wins where present, Solr fills every gap.
     if (solrData && solrData.uuid === this.uuid) {
       this.mergeMissing(baseMods, solrData);
@@ -848,7 +857,8 @@ export class MetadataSection implements OnInit, OnChanges {
     // it directly from its own parsed volume fields — no parent lookup needed.
     if (d.volumeYear || d.volumeNumber) {
       if (d.volumeYear) items.push({ label: this.translate.instant('publication-year'), value: String(d.volumeYear) });
-      if (d.volumeNumber) items.push({ label: this.translate.instant('volume'), value: String(d.volumeNumber) });
+      const volumeNumber = withAlternativeNumber(String(d.volumeNumber ?? ''), d.model === 'periodicalvolume' ? d.alternativeNumber : '');
+      if (volumeNumber) items.push({ label: this.translate.instant('volume'), value: volumeNumber });
       return items;
     }
 
@@ -877,7 +887,11 @@ export class MetadataSection implements OnInit, OnChanges {
     const d = this.data;
     const items: string[] = [];
     if (d?.issueDate) items.push(`${this.translate.instant('publication-date')} ${d.issueDate}`);
-    if (d?.issueNumber) items.push(`${this.translate.instant('issue')} ${d.issueNumber}`);
+    // The alternative number belongs to the opened document itself: only an issue's
+    // goes here (a volume's is shown with the volume, #130).
+    const issueNumber = withAlternativeNumber(d?.issueNumber ?? '', d?.model === 'periodicalitem' ? d.alternativeNumber : '');
+    if (issueNumber) items.push(`${this.translate.instant('issue')} ${issueNumber}`);
+    if (d?.mutationalEdition) items.push(`${this.translate.instant('mutational-edition')}: ${d.mutationalEdition}`);
     return items;
   }
 
@@ -914,11 +928,17 @@ export class MetadataSection implements OnInit, OnChanges {
   get solrData(): Metadata | null { return this._solrData(); }
 
   // True when the current document is a unit of a multivolume monograph.
+  // Also a volume of multi-volume sheet music / map / graphic (#136).
   isMonographUnitDoc(): boolean {
     const sd = this._solrData();
     const model = sd?.model || this.data?.model;
-    const rootModel = sd?.rootModel;
-    return model === DocumentTypeEnum.monographunit && rootModel === DocumentTypeEnum.monograph;
+    return isVolumeOfRoot(model, sd?.rootModel, sd?.uuid || this.uuid, sd?.rootPid);
+  }
+
+  /** Label of the link up to the whole work: books keep theirs, sheet music/maps/graphics (#136) a generic one. */
+  get goToMultivolumeKey(): string {
+    const rootModel = this._solrData()?.rootModel;
+    return !rootModel || rootModel === DocumentTypeEnum.monograph ? 'go-to-monograph' : 'go-to-multivolume';
   }
 
   // Navigate from a monograph unit back to its root multivolume monograph page.

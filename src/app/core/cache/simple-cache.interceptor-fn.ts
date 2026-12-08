@@ -1,6 +1,7 @@
 import { HttpInterceptorFn, HttpResponse, HttpHeaders } from '@angular/common/http';
 import { of } from 'rxjs';
 import { tap, delay } from 'rxjs/operators';
+import { SKIP_CACHE } from '../services/http-context-tokens';
 
 const TTL = 24 * 60 * 60 * 1000; // 1 day
 const CACHE_PREFIX = 'cdk-cache:';
@@ -14,6 +15,7 @@ const NO_CACHE_PATTERNS = [
   '/user',             // User-specific data
   '/session',           // Session-related endpoints
   '/locks/',            // Exclusive-reader locks - every refresh must reach the server
+  '/api/admin/',        // Admin API - an admin must see the effect of their own changes right away
   '/info',              // Runtime access of an item (`items/{pid}/info`) - changes with login and held locks
   '/ocr/',              // ALTO and OCR text - every consumer sends its own X-Kramerius-Intent, and a
                         // cache hit would hide all but the first from the core's access log
@@ -87,7 +89,7 @@ export const simpleCacheInterceptor: HttpInterceptorFn = (req, next) => {
   // and text bodies survive the localStorage round trip; a Blob/ArrayBuffer
   // would be stored as `{}` and returned in place of the file on the next hit.
   const binary = req.responseType === 'blob' || req.responseType === 'arraybuffer';
-  if (req.method !== 'GET' || binary || !shouldCache(req.url)) {
+  if (req.method !== 'GET' || binary || req.context.get(SKIP_CACHE) || !shouldCache(req.url)) {
     return next(req);
   }
 

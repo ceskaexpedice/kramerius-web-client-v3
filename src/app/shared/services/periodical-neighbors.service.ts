@@ -11,12 +11,17 @@ import {
 } from '../../modules/periodical/state/periodical-detail/periodical-detail.selectors';
 import { selectDocumentDetail } from '../state/document-detail/document-detail.selectors';
 import { normalizeIssueTypeCode } from '../utils/issue-type-code';
+import { isMutationalEdition, issuePartLabel } from '../utils/issue-part-label';
 
 /** The issue the header arrows lead to, described only by its own Solr fields. */
 export interface PeriodicalNeighbor {
   pid: string;
   date: string;
   number: string;
+  /** `<partName>`, shown when the issue has no number (#138). */
+  name?: string;
+  /** Mutational edition of an issue sharing its date and number (#131): show `name` next to the number. */
+  mutation?: boolean;
   issueTypeCode?: string;
   /** Year of the neighbour's volume — set only when it lies in another volume than the current issue. */
   otherVolumeYear?: string;
@@ -62,8 +67,8 @@ export class PeriodicalNeighborsService {
     if (index === -1) return NONE;
     const children = this.children();
     return {
-      previous: index > 0 ? this.toNeighbor(children[index - 1]) : this.fromAdjacentVolume(-1),
-      next: index < children.length - 1 ? this.toNeighbor(children[index + 1]) : this.fromAdjacentVolume(1),
+      previous: index > 0 ? this.toNeighbor(children[index - 1], undefined, children) : this.fromAdjacentVolume(-1),
+      next: index < children.length - 1 ? this.toNeighbor(children[index + 1], undefined, children) : this.fromAdjacentVolume(1),
     };
   });
 
@@ -83,7 +88,7 @@ export class PeriodicalNeighborsService {
     if (!neighbor) return '';
     return [
       neighbor.date,
-      neighbor.number ? `${this.translate.instant('issue')} ${neighbor.number}` : '',
+      issuePartLabel(this.translate.instant('issue'), neighbor.number, neighbor.name, neighbor.mutation),
       neighbor.issueTypeCode ? this.translate.instant(`${neighbor.issueTypeCode}-issue`) : '',
       neighbor.otherVolumeYear ? `${this.translate.instant('volume')} ${neighbor.otherVolumeYear}` : '',
     ].filter(Boolean).join(' · ');
@@ -102,7 +107,7 @@ export class PeriodicalNeighborsService {
     const issues = volume ? this.volumeIssues()[volume.pid] : undefined;
     if (!volume || !issues?.length) return null;
     const issue = direction === -1 ? issues[issues.length - 1] : issues[0];
-    return this.toNeighbor(issue, String(volume['date.str'] ?? volume.year ?? ''));
+    return this.toNeighbor(issue, String(volume['date.str'] ?? volume.year ?? ''), issues);
   }
 
   private ensureVolumeIssues(volume: PeriodicalItemYear | null): void {
@@ -118,12 +123,14 @@ export class PeriodicalNeighborsService {
     });
   }
 
-  private toNeighbor(item: any, otherVolumeYear?: string): PeriodicalNeighbor | null {
+  private toNeighbor(item: any, otherVolumeYear?: string, siblings?: any[]): PeriodicalNeighbor | null {
     if (!item?.pid) return null;
     return {
       pid: item.pid,
       date: item['date.str'] ?? '',
       number: item['part.number.str'] ?? '',
+      name: item['part.name'] ?? '',
+      mutation: isMutationalEdition(item, siblings),
       issueTypeCode: normalizeIssueTypeCode(item['issue.type.code']),
       otherVolumeYear: otherVolumeYear || undefined,
     };

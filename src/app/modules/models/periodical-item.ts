@@ -30,6 +30,7 @@ export interface PeriodicalItem {
 export interface PeriodicalItemChild {
   'date.str': string;
   'part.number.str': string;
+  'part.name'?: string;
   'date_range_start.day'?: string;
   'date_range_start.month'?: string;
   'date_range_start.year'?: string;

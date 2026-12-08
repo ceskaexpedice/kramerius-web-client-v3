@@ -30,4 +30,9 @@
       </app-selection-controls>
     }
   </div>
+  @if (pageLoading()) {
+    <div class="iiif-viewer-page-loading" role="status" [attr.aria-label]="'loading' | translate">
+      <span class="spinner" aria-hidden="true"></span>
+    </div>
+  }
 </div>

@@ -127,6 +127,18 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   public readonly placeholderUrl = signal<string | null>(null);
 
   /**
+   * A page change is under way and nothing of the new page is on screen yet
+   * (access check, info.json, first tiles). On a phone that can take a while
+   * after a swipe, with the old page still showing - so a spinner says the
+   * swipe was taken (#215). Raised after a short delay, so a page that opens
+   * at once never flashes it.
+   */
+  readonly pageLoading = signal(false);
+  private static readonly PAGE_LOADING_DELAY_MS = 200;
+  private pageLoadingTimer: ReturnType<typeof setTimeout> | null = null;
+  private stopPageLoadedWatch: (() => void) | null = null;
+
+  /**
    * Object URL of the direct-image fallback currently held by OpenSeadragon.
    * ImageTileSource loads via a plain `new Image()`, which cannot carry an
    * Authorization header, so licensed images are fetched as a blob instead
@@ -434,6 +446,7 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   }
 
   ngOnDestroy(): void {
+    this.endPageLoading();
     this.iiifViewerService.fallbackNoticeHeight.set(0);
     if (this.resizeSettle) {
       clearTimeout(this.resizeSettle);
@@ -469,6 +482,7 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   ngOnChanges(changes: SimpleChanges): void {
     // Update viewer when imagePid changes
     if (changes['imagePid'] && !changes['imagePid'].firstChange) {
+      this.startPageLoading();
       if (this.holdPage) {
         this.heldPageChange = true;
       } else {
@@ -891,6 +905,7 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       this.waitForImageLoaded();
       // After applyLockedZoom, so the watch sees where the viewport actually is.
       this.watchThumbnailPlaceholder();
+      this.watchPageShown();
     });
 
     // The viewer area changes size when the AI panel or the sidebar opens or
@@ -962,6 +977,7 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   }
 
   private handleOpenFailed(): void {
+    this.endPageLoading();
     const currentPid = this.imagePid || this.metadata?.uuid;
     if (!currentPid) {
       console.error('No PID available for fallback');
@@ -1653,6 +1669,69 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     // constraint applied at the end of a zoom animation already matches it.
     const zoomedIn = page.width * viewport.getZoom(false) > 1.001;
     viewport.visibilityRatio = zoomedIn ? 0.5 : 1;
+    // While the page fits the view's width there is nothing to pan sideways: a
+    // horizontal drag (a swipe, on touch) would only slide the page aside until
+    // it springs back. Keep it still, so the swipe just turns the page (#215).
+    (this.viewer as any).panHorizontal = zoomedIn;
+  }
+
+  /** Arms the page-change spinner; see pageLoading. */
+  private startPageLoading(): void {
+    this.endPageLoading();
+    this.pageLoadingTimer = setTimeout(() => {
+      this.ngZone.run(() => this.pageLoading.set(true));
+      // Never spin for good if something below stops reporting (held page
+      // swapped for a notice, a request that never settles).
+      this.pageLoadingTimer = setTimeout(() => this.endPageLoading(), 30000);
+    }, IIIFViewer.PAGE_LOADING_DELAY_MS);
+  }
+
+  private endPageLoading(): void {
+    this.stopPageLoadedWatch?.();
+    if (this.pageLoadingTimer !== null) {
+      clearTimeout(this.pageLoadingTimer);
+      this.pageLoadingTimer = null;
+    }
+    if (this.pageLoading()) {
+      this.ngZone.run(() => this.pageLoading.set(false));
+    }
+  }
+
+  /**
+   * Ends the page-change spinner once the new page is on screen: its thumbnail
+   * placeholder has loaded, or OpenSeadragon has drawn a first tile of it
+   * (book mode and a locked zoom open without the placeholder).
+   */
+  private watchPageShown(): void {
+    this.stopPageLoadedWatch?.();
+    const viewer = this.viewer;
+    if (!viewer || (this.pageLoadingTimer === null && !this.pageLoading())) return;
+
+    const items = new Set<any>();
+    for (let i = 0; i < viewer.world.getItemCount(); i++) items.add(viewer.world.getItemAt(i));
+    const loaded: OpenSeadragon.Tile[] = [];
+    const onTileLoaded = (e: any) => {
+      if (items.has(e.tiledImage)) loaded.push(e.tile);
+    };
+    const onFrameDrawn = () => {
+      if (loaded.some(tile => tile.beingDrawn)) this.endPageLoading();
+    };
+    viewer.addHandler('tile-loaded', onTileLoaded);
+    viewer.addHandler('update-viewport', onFrameDrawn);
+
+    const thumbnailUrl = this.placeholderUrl();
+    const thumbnail = thumbnailUrl ? new Image() : null;
+    if (thumbnail) {
+      thumbnail.onload = () => this.endPageLoading();
+      thumbnail.src = thumbnailUrl!;
+    }
+
+    this.stopPageLoadedWatch = () => {
+      if (thumbnail) thumbnail.onload = null;
+      viewer.removeHandler('tile-loaded', onTileLoaded);
+      viewer.removeHandler('update-viewport', onFrameDrawn);
+      this.stopPageLoadedWatch = null;
+    };
   }
 
   /**

@@ -41,11 +41,11 @@
           <hr>
           <app-page-navigator
             [label]="'sound-records--images-label'"
-            [currentPage]="detailViewService.currentPageIndex + 1"
-            [totalPages]="detailViewService.totalPagesOnly"
-            (next)="detailViewService.goToNext()"
-            (prev)="detailViewService.goToPrevious()"
-            (pageChange)="detailViewService.goToPage($event)"
+            [currentPage]="detailViewService.recordingImages.length ? detailViewService.currentRecordingImageIndex + 1 : 0"
+            [totalPages]="detailViewService.recordingImages.length"
+            (next)="detailViewService.goToRecordingImage(detailViewService.currentRecordingImageIndex + 1)"
+            (prev)="detailViewService.goToRecordingImage(detailViewService.currentRecordingImageIndex - 1)"
+            (pageChange)="detailViewService.goToRecordingImage($event)"
           ></app-page-navigator>
 
           <div class="sidebar--wrapper--scroll-content">

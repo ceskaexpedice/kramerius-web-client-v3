@@ -37,6 +37,9 @@ export class DocumentInfoService {
 
     // Public readonly signal
     public readonly currentPageInfo = this._currentPageInfo.asReadonly();
+    /** Pid of the page `currentPageInfo` belongs to (set together with it). */
+    private _currentPageInfoPid = signal<string | null>(null);
+    public readonly currentPageInfoPid = this._currentPageInfoPid.asReadonly();
 
     // Signal to track loading state
     private _isLoading = signal<boolean>(false);
@@ -83,6 +86,7 @@ export class DocumentInfoService {
             )
             .subscribe({
                 next: (pageInfo: DocumentInfo) => {
+                    this._currentPageInfoPid.set(pageUuid);
                     this._currentPageInfo.set(pageInfo);
                     this._isLoading.set(false);
                     this._state.set('LOADED');

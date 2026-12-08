@@ -317,7 +317,10 @@ export class CollectionsService extends BaseFilterService {
 
     let page = 1;
     if (!this._pageReset()) {
-      page = Number(params && params['page']) || this._page();
+      // The URL is the source of truth: every paging action writes ?page. Falling back
+      // to the stored page would carry it over from a previously opened collection
+      // (the service is a root singleton) and request a page past the results (#219).
+      page = Number(params && params['page']) || 1;
     } else {
       this._pageReset.set(false);
       this.goToPage(page);
@@ -413,6 +416,7 @@ export class CollectionsService extends BaseFilterService {
 
   onSuggestionSelected(suggestion: string): void {
     this._submittedTerm.set(suggestion);
+    this._page.set(1);
     this.search(suggestion);
   }
 

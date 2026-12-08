@@ -59,6 +59,11 @@
     "idleTimeoutSec": 600,
     "warningSec": 60
   },
+  "coverAndContentRule": {
+    "pageTypes": ["frontCover", "titlePage", "tableOfContents", "frontJacket", "jacket"],
+    "rootModels": ["monograph"],
+    "excludedSources": ["kkp", "nulk"]
+  },
   "export": {
     "print": true,
     "jpeg": true,

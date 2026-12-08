@@ -186,6 +186,9 @@ describe('IIIFViewer direct-image fallback', () => {
     (component as any).fallbackNotice = signalStub<string | null>(null);
     (component as any).fallbackNoticeDismissed = signalStub(false);
     (component as any).fallbackObjectUrl = null;
+    (component as any).pageLoading = signalStub(false);
+    (component as any).pageLoadingTimer = null;
+    (component as any).startPageLoading = () => {};
 
     (component as any).iiifViewerService = {
       getDirectImageUrl: (pid: string) => `https://api.test/items/${pid}/image`,
@@ -551,6 +554,7 @@ describe('IIIFViewer holdPage', () => {
     (component as any).loadTileSources = () => ({ subscribe: () => inits.push(component.imagePid!) });
     (component as any).iiifViewerService = { setTestFallbackMode: () => {}, isBookMode: () => true };
     (component as any).clearThumbnailBackground = () => {};
+    (component as any).startPageLoading = () => {};
     (component as any).TEST_FALLBACK = false;
     const change = (props: Partial<IIIFViewer>) => {
       const changes: any = {};
@@ -646,5 +650,80 @@ describe('IIIFViewer selection toolbar auto-collapse', () => {
     component.onSelectionControlsCollapsedChange(false);
     expect(component.selectionControlsAutoCollapsed).toBeFalse();
     expect(component.selectionControlsCollapsed).toBeFalse();
+  });
+});
+
+/**
+ * Mobile swipe (#215): a page that fits the view's width does not slide aside
+ * under a horizontal drag, and a page change shows a spinner until the new
+ * page is on screen.
+ */
+describe('IIIFViewer swipe and page loading', () => {
+
+  function stubSignal<T>(initial: T) {
+    let value = initial;
+    const fn: any = () => value;
+    fn.set = (v: T) => { value = v; };
+    return fn;
+  }
+
+  function withViewer(zoom: number) {
+    const component = Object.create(IIIFViewer.prototype) as IIIFViewer;
+    const viewport: any = { getZoom: () => zoom, visibilityRatio: 1 };
+    (component as any).viewer = {
+      viewport,
+      world: { getHomeBounds: () => ({ width: 1 }) },
+    };
+    return { component, viewer: (component as any).viewer };
+  }
+
+  it('locks horizontal panning while the page fits the view', () => {
+    const { component, viewer } = withViewer(1);
+    (component as any).updatePanConstraint();
+    expect(viewer.panHorizontal).toBeFalse();
+  });
+
+  it('allows horizontal panning once the page is zoomed in', () => {
+    const { component, viewer } = withViewer(2.5);
+    (component as any).updatePanConstraint();
+    expect(viewer.panHorizontal).toBeTrue();
+  });
+
+  describe('spinner', () => {
+    let component: IIIFViewer;
+
+    beforeEach(() => {
+      jasmine.clock().install();
+      component = Object.create(IIIFViewer.prototype) as IIIFViewer;
+      (component as any).pageLoading = stubSignal(false);
+      (component as any).pageLoadingTimer = null;
+      (component as any).stopPageLoadedWatch = null;
+      (component as any).ngZone = { run: (fn: () => void) => fn() };
+    });
+
+    afterEach(() => jasmine.clock().uninstall());
+
+    it('is not shown for a page that opens at once', () => {
+      (component as any).startPageLoading();
+      jasmine.clock().tick(100);
+      (component as any).endPageLoading();
+      jasmine.clock().tick(500);
+      expect(component.pageLoading()).toBeFalse();
+    });
+
+    it('shows while a page change takes longer, and goes once it ends', () => {
+      (component as any).startPageLoading();
+      jasmine.clock().tick(250);
+      expect(component.pageLoading()).toBeTrue();
+      (component as any).endPageLoading();
+      expect(component.pageLoading()).toBeFalse();
+    });
+
+    it('gives up rather than spinning for good', () => {
+      (component as any).startPageLoading();
+      jasmine.clock().tick(250);
+      jasmine.clock().tick(30000);
+      expect(component.pageLoading()).toBeFalse();
+    });
   });
 });

@@ -20,6 +20,7 @@ import { selectPeriodicalLoading } from '../../state/periodical-detail/periodica
 import { SkeletonListPipe } from '../../../../shared/pipes/skeleton-list.pipe';
 import { normalizeIssueTypeCode } from '../../../../shared/utils/issue-type-code';
 import { formatIssueDateLabel } from '../../../../shared/utils/periodical-date';
+import { issuePartLabel } from '../../../../shared/utils/issue-part-label';
 // --- GROUPED/POPUP VIEW (disabled, kept for later) ---
 // Imports needed only by the grouped-by-date + selection-popup view.
 // CdkTooltipDirective backs the issue-type tooltip in the grouped template.
@@ -105,7 +106,7 @@ export class PeriodicalYearIssuesGridComponent {
     return {
       id: item.pid,
       title: this.getItemTitle(item),
-      subtitle: `${subtitlePrefix} ${item['part.number.str']}`,
+      subtitle: issuePartLabel(subtitlePrefix, item['part.number.str'], item['part.name']),
       model: item.model as DocumentTypeEnum,
       licenses: item['licenses.facet'] || [],
       className: 'card--fluid',
