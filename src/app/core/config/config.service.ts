@@ -27,7 +27,8 @@ import {
   PageConfig,
   SuggestedSearchTagItem,
   LocalizedLabel,
-  FooterConfig
+  FooterConfig,
+  CoverAndContentRuleConfig
 } from './config.interfaces';
 import { DEFAULT_CONFIG, DEFAULT_HOME_SECTIONS } from './config.defaults';
 import { EnvironmentService } from '../../shared/services/environment.service';
@@ -395,7 +396,8 @@ export class ConfigService {
       homepageTitle: loaded.homepageTitle,
       homepageSubtitle: loaded.homepageSubtitle,
       footer: loaded.footer ?? DEFAULT_CONFIG.footer,
-      locks: { ...DEFAULT_CONFIG.locks, ...loaded.locks }
+      locks: { ...DEFAULT_CONFIG.locks, ...loaded.locks },
+      coverAndContentRule: loaded.coverAndContentRule,
     };
   }
 
@@ -543,6 +545,11 @@ export class ConfigService {
    */
   isEnrichWithAIEnabled(): boolean {
     return this.export.enrichWithAI ?? true;
+  }
+
+  /** Cover-and-content runtime license rule, or null when not configured (see CoverAndContentRuleConfig). */
+  get coverAndContentRule(): CoverAndContentRuleConfig | null {
+    return this.getConfig().coverAndContentRule ?? null;
   }
 
   // Viewer config accessors

@@ -1,4 +1,4 @@
-import { inject, Injectable, signal, effect, computed } from '@angular/core';
+import { inject, Injectable, signal, effect, computed, untracked } from '@angular/core';
 import { getOpenLicenses, getTerminalLicenses } from '../../../core/solr/solr-misc';
 import { Page } from '../../../shared/models/page.model';
 import { Store } from '@ngrx/store';
@@ -42,6 +42,7 @@ import { RecordHandlerService } from '../../../shared/services/record-handler.se
 import { ConfigService } from '../../../core/config/config.service';
 import { LicenseActionsConfig } from '../../../core/config/config.interfaces';
 import { CdkSourceService } from '../../../shared/services/cdk-source.service';
+import { coverAndContentUnlockedPids } from './cover-and-content-rule';
 import { DetailViewStateService } from '../../../shared/services/detail-view-state.service';
 import { parseIssueStartDate } from '../../../shared/utils/periodical-date';
 import { Actions, ofType } from '@ngrx/effects';
@@ -128,6 +129,23 @@ export class DetailViewService {
       this.userService.licenses$(); // re-run when licenses change (login/logout)
       if (this.documentSignal()) {
         this.updateDocumentAccessDenied();
+      }
+    });
+
+    // The backend's page info is the final word on a page of a locked document: when it
+    // names no license, the page is locked even if the cover-and-content rule guessed
+    // otherwise (the rule is a client-side copy of the backend's and can be wrong).
+    effect(() => {
+      if (this.documentInfoService.state() !== 'LOADED') return;
+      const pid = this.documentInfoService.currentPageInfoPid();
+      const info = this.documentInfoService.currentPageInfo();
+      if (!pid || !info || !this.isDocumentAccessDenied()) return;
+      // `image.type: 'none'` means the object is not in the source the info was asked
+      // from (e.g. a request still carrying the previous document's library prefix),
+      // not that the reader is denied it — that answer must not lock the page.
+      if (info.image?.type === 'none') return;
+      if (!info.providedByLicenses?.length) {
+        untracked(() => this.markPageAsInaccessible(pid));
       }
     });
 
@@ -551,21 +569,57 @@ export class DetailViewService {
   }
 
   /**
-   * Returns true if the page should show a lock overlay:
-   * document access is denied AND page hasn't been confirmed accessible via IIIF load.
+   * Mark a page as not accessible: the backend's page info for it named no license.
+   * Overrides a guess from the cover-and-content rule that turned out wrong.
    */
-  isPageLocked(pid: string): boolean {
-    if (!this.isDocumentAccessDenied()) return false;
-    return !this._pageAccessMap().get(pid);
+  markPageAsInaccessible(pid: string): void {
+    if (this._pageAccessMap().get(pid) === false) return;
+    const map = new Map(this._pageAccessMap());
+    map.set(pid, false);
+    this._pageAccessMap.set(map);
   }
 
   /**
-   * Returns true if the page was confirmed accessible (runtime license unlocked it)
-   * while the document itself is still marked as access-denied.
+   * Pages of a locked document that the backend's "cover and content" runtime license
+   * opens (cover, title page, table of contents…), precomputed from the configured rule
+   * so they show as unlocked before the reader opens each one (issue #121).
+   * See coverAndContentUnlockedPids for when it is empty.
+   */
+  private _ruleUnlockedPids = computed<Set<string>>(() => {
+    if (!this.isDocumentAccessDenied()) return new Set();
+    return coverAndContentUnlockedPids(
+      this.configService.coverAndContentRule,
+      this.documentSignal(),
+      this._pages(),
+      this.cdkSource.codeSignal(),
+    );
+  });
+
+  /**
+   * Whether a page of a locked document is accessible: the backend's answer for that
+   * page once known (page opened), otherwise the cover-and-content rule's guess.
+   */
+  private isPageKnownAccessible(pid: string): boolean {
+    const known = this._pageAccessMap().get(pid);
+    return known !== undefined ? known : this._ruleUnlockedPids().has(pid);
+  }
+
+  /**
+   * Returns true if the page should show a lock overlay:
+   * document access is denied AND the page is not known to be accessible.
+   */
+  isPageLocked(pid: string): boolean {
+    if (!this.isDocumentAccessDenied()) return false;
+    return !this.isPageKnownAccessible(pid);
+  }
+
+  /**
+   * Returns true if the page is accessible (runtime license unlocked it, or the
+   * cover-and-content rule says it will) while the document itself is access-denied.
    */
   isPageUnlocked(pid: string): boolean {
     if (!this.isDocumentAccessDenied()) return false;
-    return !!this._pageAccessMap().get(pid);
+    return this.isPageKnownAccessible(pid);
   }
 
   get isPdf(): boolean {

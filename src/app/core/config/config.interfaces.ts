@@ -341,6 +341,18 @@ export interface LocksConfig {
 }
 
 // Root configuration interface
+// Client-side precomputation of the backend's "cover and content" runtime license.
+// The license is evaluated per page by the backend (`items/{pid}/info`), so a locked
+// document only shows which preview pages are open after each one is opened. When this
+// rule is configured, pages that match it are shown as unlocked straight away.
+// It must mirror the rule active in the backend: leave it out where the backend does not
+// open covers, otherwise covers would look unlocked while they are not (issue #121).
+export interface CoverAndContentRuleConfig {
+  pageTypes: string[];          // Solr `page.type` values the rule opens, e.g. 'frontCover' (case-insensitive)
+  rootModels: string[];         // root models (title types) the rule applies to, e.g. 'monograph'
+  excludedSources?: string[];   // CDK member libraries (cdk.collection) where it does not apply
+}
+
 export interface AppConfiguration {
   app: AppConfig;
   api: ApiConfig;
@@ -358,4 +370,5 @@ export interface AppConfiguration {
   homepageSubtitle?: LocalizedLabel;
   footer?: FooterConfig;
   locks: LocksConfig;
+  coverAndContentRule?: CoverAndContentRuleConfig;
 }
