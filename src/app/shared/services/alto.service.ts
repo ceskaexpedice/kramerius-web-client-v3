@@ -126,7 +126,7 @@ export class AltoService {
       // Keep ALTO authoritative when it parses to nothing usable: an empty ALTO
       // and a missing one are different states, and only the latter falls back.
       catchError(() => this.fetchOcrText(pid).pipe(
-        map(text => ({ text: (text ?? '').trim(), html: '' })),
+        map(text => ({ text: this.reflowOcrText(text), html: '' })),
       )),
     );
   }
@@ -178,6 +178,29 @@ export class AltoService {
       })),
       catchError(() => of({ text: '', html: '' })),
     );
+  }
+
+  /**
+   * Reflows plain `/ocr/text` into paragraphs, the way the ALTO rendition reads.
+   *
+   * The datastream keeps the scan's line breaks, so on a narrow newspaper column
+   * the transcript came out as one short line per printed line while a page with
+   * ALTO filled the panel's width. Single line breaks are joined, a word split
+   * by a hyphen at the end of a line is put back together, and blank lines stay
+   * as the paragraph breaks — the only structure the datastream carries.
+   */
+  reflowOcrText(text: string | null | undefined): string {
+    return (text ?? '')
+      .replace(/\r\n?/g, '\n')
+      .split(/\n[ \t]*\n/)
+      .map(paragraph => paragraph
+        // "praž-\nských" → "pražských"; only before a lowercase letter, so a
+        // dash ending a line ("—", "– Jednotlivé") is left alone.
+        .replace(/(\p{L})[-¬]\s*\n\s*(?=\p{Ll})/gu, '$1')
+        .replace(/\s+/g, ' ')
+        .trim())
+      .filter(paragraph => paragraph.length > 0)
+      .join('\n\n');
   }
 
   /**
