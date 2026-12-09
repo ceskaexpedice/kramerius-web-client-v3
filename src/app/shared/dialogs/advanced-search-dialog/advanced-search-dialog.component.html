@@ -41,7 +41,13 @@
 
     <!-- Right: Filter Groups -->
     <section class="filters filters-section" cdkScrollable [attr.aria-label]="'filter-groups-region' | translate">
-      <p class="filters--description">{{ 'advanced-search-description' | translate }}</p>
+      <p class="filters--description">
+        <span>{{ 'advanced-search-description' | translate }}</span>
+        <button type="button" class="button link primary with-icon search-help-link" aria-haspopup="dialog" (click)="openSearchHelp()">
+          <i class="icon-question" aria-hidden="true"></i>
+          {{ 'search-help-dialog.title' | translate }}
+        </button>
+      </p>
       <div class="filters--content">
 
           <div class="group-row">

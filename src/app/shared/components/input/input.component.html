@@ -146,7 +146,9 @@
         class="icon-button button link tertiary"
         *ngIf="showHelpButton"
         type="button"
-        [attr.aria-label]="'help' | translate" [appCdkTooltip]="'help' | translate"
+        aria-haspopup="dialog"
+        (click)="openHelp()"
+        [attr.aria-label]="'search-help-dialog.title' | translate" [appCdkTooltip]="'search-help-dialog.title' | translate"
       >
         <i class="icon-question input--icon"></i>
       </button>

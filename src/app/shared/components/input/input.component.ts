@@ -15,6 +15,8 @@ import {FormsModule, NgModel} from '@angular/forms';
 import {CdkTooltipDirective} from '../../directives';
 import {SpeechRecognitionService} from '../../services/speech-recognition.service';
 import {Subscription} from 'rxjs';
+import {MatDialog} from '@angular/material/dialog';
+import {SearchHelpDialogComponent} from '../../dialogs/search-help-dialog/search-help-dialog.component';
 
 @Component({
   selector: 'app-input',
@@ -99,6 +101,7 @@ export class InputComponent implements OnInit, AfterViewInit, OnDestroy {
   private speechSub?: Subscription;
 
   private envInjector = inject(EnvironmentInjector);
+  private dialog = inject(MatDialog);
 
   @ViewChild(MatAutocompleteTrigger) autocompleteTrigger!: MatAutocompleteTrigger;
 
@@ -113,6 +116,15 @@ export class InputComponent implements OnInit, AfterViewInit, OnDestroy {
 
       this.value = this.initialValue;
     }
+  }
+
+  openHelp(): void {
+    this.autocompleteTrigger?.closePanel();
+    this.dialog.open(SearchHelpDialogComponent, {
+      autoFocus: false,
+      panelClass: 'simple-dialog-panel',
+      ariaLabelledBy: 'search-help-dialog-title',
+    });
   }
 
   focus(): void {

@@ -1,0 +1,22 @@
+<div class="generic-dialog-container search-help-dialog-container">
+  <h2 id="search-help-dialog-title">
+    {{ 'search-help-dialog.title' | translate }}
+    <button [attr.aria-label]="'close' | translate" class="button link tertiary icon-button close-button" (click)="onClose()">
+      <i class="icon-close" aria-hidden="true"></i>
+    </button>
+  </h2>
+
+  <div class="dialog-body">
+    <dl class="content">
+      @for (i of items; track i) {
+        <div class="search-help-row">
+          <dt>{{ 'search-help-dialog.e' + i + '.symbol' | translate }}</dt>
+          <dd>
+            <span class="search-help-desc">{{ 'search-help-dialog.e' + i + '.desc' | translate }}</span>
+            <code class="search-help-example">{{ 'search-help-dialog.e' + i + '.example' | translate }}</code>
+          </dd>
+        </div>
+      }
+    </dl>
+  </div>
+</div>
