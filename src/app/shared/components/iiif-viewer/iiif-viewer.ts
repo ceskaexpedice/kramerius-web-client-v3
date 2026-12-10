@@ -470,6 +470,8 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     }
 
     if (this.viewer) {
+      // Leave selection mode while the viewer still exists (it re-enables mouse nav).
+      this.iiifViewerService.releaseViewer(this.viewer);
       // Detach the watermark's viewport handlers before the viewer goes away.
       this.osdViewer.set(null);
       this.viewer.destroy();

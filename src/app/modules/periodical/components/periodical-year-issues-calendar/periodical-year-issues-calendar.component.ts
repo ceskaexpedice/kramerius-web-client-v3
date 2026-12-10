@@ -130,9 +130,17 @@ export class PeriodicalYearIssuesCalendarComponent implements OnChanges, AfterVi
    * stays attached for the component's lifetime; the @if inside it still follows
    * issuesPopupState, so PopupPositioningService finds and positions the wrapper
    * exactly as before.
+   *
+   * The outlet gets its own host element: DomPortalOutlet.dispose() removes its
+   * outlet element from the DOM, and disposing an outlet on the shared overlay
+   * container itself took that container out of <body>, so every tooltip, menu
+   * and dialog opened after leaving this page rendered off-document.
    */
   private attachIssuesPopupPortal(): void {
-    this.issuesPopupOutlet = new DomPortalOutlet(this.overlayContainer.getContainerElement());
+    const host = document.createElement('div');
+    host.className = 'periodical-issues-popup-host';
+    this.overlayContainer.getContainerElement().appendChild(host);
+    this.issuesPopupOutlet = new DomPortalOutlet(host);
     this.issuesPopupOutlet.attach(this.issuesPopupPortal());
   }
 
