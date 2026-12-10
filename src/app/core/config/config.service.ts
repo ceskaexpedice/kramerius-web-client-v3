@@ -37,7 +37,7 @@ import { splitLicenseVariants, resolveLicenseForSource } from './license-variant
 import { sanitizeContentHtml } from '../../shared/utils/sanitize-content-html';
 import { DEV_LIBRARY_ID_KEY, getDevLibraryValue } from '../../shared/utils/dev-library-storage';
 
-const LIBRARIES_API_URL = 'https://api.registr.digitalniknihovna.cz/api/libraries';
+const LIBRARIES_API_URL = 'https://registr.digitalniknihovna.cz/api/libraries';
 
 // Config file name handled by resolveConfigFile / the /ui-config API.
 type ConfigFileName = 'config-main' | 'config-licenses' | 'config-homepage';
