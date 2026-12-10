@@ -22,6 +22,11 @@
     margin-bottom: var(--spacing-x24);
   }
 
+  // Linked by `/#anchor`: keep a gap above the section heading.
+  .home-section[id] {
+    scroll-margin-top: var(--spacing-x6);
+  }
+
   app-footer {
     display: block;
     margin-left: calc(var(--search-page-padding) * -1);
