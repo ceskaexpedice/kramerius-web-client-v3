@@ -287,7 +287,7 @@ describe('TtsService and the AI panel', () => {
   afterEach(() => service.stop());
 
   it('asks the panel for the transcript when the voice speaks the text as is', () => {
-    configure(null);
+    configure([{ langCode: 'cs', voice: 'cs-voice', isPrimary: true }]);
     service.startReading('page-1');
 
     expect(showReadAlongText).toHaveBeenCalledOnceWith('page-1', null, undefined);
@@ -301,7 +301,7 @@ describe('TtsService and the AI panel', () => {
   });
 
   it('keeps the selected area being read', () => {
-    configure(null);
+    configure([{ langCode: 'cs', voice: 'cs-voice', isPrimary: true }]);
     service.startReading('page-1', undefined, region);
 
     expect(showReadAlongText).toHaveBeenCalledOnceWith('page-1', region, undefined);
@@ -309,10 +309,12 @@ describe('TtsService and the AI panel', () => {
 });
 
 /**
- * #161: a Latin book on a phone with no voices set skipped three paragraphs in
- * silence and stopped. Google has no Latin voice, so every block failed.
+ * A reader with no voices set gets the previous client's default: the UI
+ * language read by OpenAI "fable", with text in other languages translated into
+ * it. This also covers #161 — a Latin book no longer goes to Google, which has
+ * no Latin voice and failed every block.
  */
-describe('TtsService language without a Google voice', () => {
+describe('TtsService default voice', () => {
   let service: TtsService;
   let textToSpeech: jasmine.Spy;
   let translate: jasmine.Spy;
@@ -342,20 +344,20 @@ describe('TtsService language without a Google voice', () => {
 
   afterEach(() => service.stop());
 
-  it('translates the text to the UI language and reads it with that voice', () => {
+  it('translates text in another language to the UI language and reads it with fable', () => {
     configure('la');
     service.startReading('page-1');
 
     expect(translate).toHaveBeenCalledWith('lorem', 'sk');
-    expect(textToSpeech).toHaveBeenCalledWith('[lorem]', 'sk', 'google', undefined);
+    expect(textToSpeech).toHaveBeenCalledWith('[lorem]', 'sk', 'openai', 'fable');
   });
 
-  it('reads a language Google has as is', () => {
-    configure('de');
+  it('reads text in the UI language as is with fable', () => {
+    configure('sk');
     service.startReading('page-1');
 
     expect(translate).not.toHaveBeenCalled();
-    expect(textToSpeech).toHaveBeenCalledWith('lorem', 'de', 'google', undefined);
+    expect(textToSpeech).toHaveBeenCalledWith('lorem', 'sk', 'openai', 'fable');
   });
 
   it('keeps a voice the reader set for other languages', () => {

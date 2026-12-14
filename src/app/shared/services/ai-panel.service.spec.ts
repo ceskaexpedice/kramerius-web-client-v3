@@ -324,3 +324,46 @@ describe('AiPanelService read-along text', () => {
     expect(fetchPageText).not.toHaveBeenCalled();
   });
 });
+
+/**
+ * The translation language follows the previous client: the language of the
+ * last translation, otherwise the UI language, otherwise English.
+ */
+describe('AiPanelService translation language', () => {
+  let stored: Record<string, unknown>;
+
+  function configure(uiLang: string, saved?: string): AiPanelService {
+    stored = saved ? { 'ai-translate-language': saved } : {};
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        AiPanelService,
+        { provide: AltoService, useValue: { fetchPageText: () => of({ text: 'page text', html: '' }) } },
+        { provide: AiApiService, useValue: { translate: () => of('translated') } },
+        { provide: LocalStorageService, useValue: {
+          get: (key: string) => stored[key] ?? null,
+          set: (key: string, value: unknown) => { stored[key] = value; },
+        } },
+        { provide: TranslateService, useValue: { getCurrentLang: () => uiLang, getDefaultLang: () => 'cs' } },
+      ],
+    });
+    return TestBed.inject(AiPanelService);
+  }
+
+  it('defaults to the UI language', () => {
+    expect(configure('sk').targetLanguage()).toBe('sk');
+  });
+
+  it('falls back to English when the UI language is not a supported target', () => {
+    expect(configure('xx').targetLanguage()).toBe('en');
+  });
+
+  it('prefers the language of the last translation', () => {
+    expect(configure('sk', 'de').targetLanguage()).toBe('de');
+  });
+
+  it('remembers the language of a successful translation', () => {
+    configure('cs').showTranslation('uuid:page-1', 'fr');
+    expect(stored['ai-translate-language']).toBe('fr');
+  });
+});

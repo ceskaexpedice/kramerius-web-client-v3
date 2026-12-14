@@ -7,6 +7,7 @@ import { IIIFViewerService } from './iiif-viewer.service';
 import { SettingsService } from '../../modules/settings/settings.service';
 import { ToastService } from './toast.service';
 import { AppTranslationService } from '../translation/app-translation.service';
+import { TtsVoiceEntry } from '../../modules/settings/settings.model';
 import { Observable, of } from 'rxjs';
 import { take, switchMap } from 'rxjs/operators';
 
@@ -505,6 +506,10 @@ export class TtsService {
    * 3. If settings have a primary voice, use that entry's voice + provider
    * 4. Fall back to undefined (API default)
    *
+   * A reader who never saved any voices gets the previous client's default
+   * (kramerius-web-client `TtsService`): one primary entry for the UI language
+   * with the OpenAI "fable" voice — the same entry the reading settings create.
+   *
    * Also returns voiceLangCode — the language the voice entry is configured for.
    * When voiceLangCode differs from the detected document language, the text
    * should be translated before TTS.
@@ -515,8 +520,7 @@ export class TtsService {
     if (override) return { voice: override, provider: this._provider() };
 
     const settings = this.settingsService.settings;
-    const voices = settings?.ttsVoices;
-    if (!voices?.length) return this.defaultVoice(lang);
+    const voices = settings?.ttsVoices?.length ? settings.ttsVoices : this.defaultVoiceEntries();
 
     // Look for exact language match
     const langEntry = voices.find(v => v.langCode === lang && v.voice);
@@ -527,6 +531,16 @@ export class TtsService {
     if (primary) return { voice: primary.voice, provider: primary.provider || this._provider(), voiceLangCode: primary.langCode };
 
     return this.defaultVoice(lang);
+  }
+
+  /**
+   * The voices of a reader who has not set any: the UI language, read by the
+   * OpenAI "fable" voice. A text in another language is translated into it, as
+   * in the previous client. Keep in step with `SettingsReadSectionComponent`.
+   */
+  private defaultVoiceEntries(): TtsVoiceEntry[] {
+    const langCode = this.appTranslation.currentLanguage().code;
+    return [{ langCode, voice: 'fable', provider: 'openai', isPrimary: true }];
   }
 
   /**

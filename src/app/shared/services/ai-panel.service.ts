@@ -34,6 +34,8 @@ const SUMMARY_PROMPTS: Record<string, string> = {
 };
 
 const AI_PANEL_FONT_SIZE_KEY = 'ai-panel-font-size';
+/** The language of the last successful translation, offered first next time. */
+const AI_TRANSLATE_LANGUAGE_KEY = 'ai-translate-language';
 const DEFAULT_FONT_SIZE = 16;
 const MIN_FONT_SIZE = 10;
 const MAX_FONT_SIZE = 28;
@@ -78,7 +80,11 @@ export class AiPanelService {
   // Settings
   readonly selectedModel = signal<AiModel>(AI_MODELS[1]); // gpt-4o-mini
   readonly translateProvider = signal<TranslateProvider>('google');
-  readonly targetLanguage = signal<string>('cs');
+  /**
+   * Language translations go into. As in the previous client: the last one the
+   * reader translated into, otherwise the UI language, otherwise English.
+   */
+  readonly targetLanguage = signal<string>(this.defaultTargetLanguage());
   /**
    * Language the summary is produced in. Defaults to the UI language, since a
    * summary in a language the reader does not know is of no use (issue #161).
@@ -122,6 +128,7 @@ export class AiPanelService {
 
         this.activeSubscription = this.aiApiService.translate(inputToTranslate, lang, this.translateProvider(), format).pipe(take(1)).subscribe({
           next: (translated) => {
+            this.localStorageService.set(AI_TRANSLATE_LANGUAGE_KEY, lang);
             if (format === 'html') {
               this.styledHtml.set(translated);
               this.content.set('');
@@ -310,6 +317,14 @@ export class AiPanelService {
     // page itself. The model answers in Markdown, which the panel renders.
     const prompt = SUMMARY_PROMPTS[languageCode] ?? SUMMARY_PROMPTS['en'];
     return `${prompt}. ${target}`;
+  }
+
+  private defaultTargetLanguage(): string {
+    const isSupported = (code: string | null | undefined) => !!code && TRANSLATION_LANGUAGES.some(l => l.code === code);
+    const saved = this.localStorageService.get<string>(AI_TRANSLATE_LANGUAGE_KEY);
+    if (isSupported(saved)) return saved!;
+    const uiLang = this.translate.getCurrentLang() || this.translate.getDefaultLang() || '';
+    return isSupported(uiLang) ? uiLang : 'en';
   }
 
   /** The UI language when it is one we can ask for, otherwise Czech. */
