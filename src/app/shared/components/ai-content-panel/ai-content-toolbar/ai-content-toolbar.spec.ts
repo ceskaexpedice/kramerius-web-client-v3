@@ -3,7 +3,6 @@ import { TranslateModule } from '@ngx-translate/core';
 import { signal } from '@angular/core';
 import { AiContentToolbarComponent } from './ai-content-toolbar.component';
 import { AiPanelService } from '../../../services/ai-panel.service';
-import { TtsService } from '../../../services/tts.service';
 import { BreakpointService } from '../../../services/breakpoint.service';
 import { DetailViewService } from '../../../../modules/detail-view-page/services/detail-view.service';
 
@@ -28,10 +27,6 @@ describe('AiContentToolbarComponent copy gating', () => {
             targetLanguage: signal('cs'),
             summaryLanguage: signal('cs'),
           },
-        },
-        {
-          provide: TtsService,
-          useValue: { isReading: signal(false), isPaused: signal(false), playbackBlocked: signal(false) },
         },
         { provide: DetailViewService, useValue: { isActionAllowed: () => textAllowed } },
       ],
@@ -78,13 +73,11 @@ describe('AiContentToolbarComponent copy gating', () => {
 
 /**
  * On phones the toolbar must fit one row: the rarely used view actions move
- * into a popover, while "Original", close and the
- * read-aloud controls stay directly reachable.
+ * into a popover, while "Original" and close stay directly reachable.
  */
 describe('AiContentToolbarComponent mobile layout', () => {
-  function setup(mobile: boolean, reading = false, paused = false) {
+  function setup(mobile: boolean) {
     TestBed.resetTestingModule();
-    const isReading = signal(reading);
     TestBed.configureTestingModule({
       imports: [AiContentToolbarComponent, TranslateModule.forRoot()],
       providers: [
@@ -98,7 +91,6 @@ describe('AiContentToolbarComponent mobile layout', () => {
             summaryLanguage: signal('cs'),
           },
         },
-        { provide: TtsService, useValue: { isReading, isPaused: signal(paused), playbackBlocked: signal(false) } },
         { provide: DetailViewService, useValue: { isActionAllowed: () => true } },
         { provide: BreakpointService, useValue: { isMobile: signal(mobile) } },
       ],
@@ -142,11 +134,6 @@ describe('AiContentToolbarComponent mobile layout', () => {
     expect(q(f, '.ai-content-toolbar__popover')).toBeNull();
   });
 
-  it('shows the read-aloud controls in a block outside the popover while reading', () => {
-    const f = setup(true, true);
-    expect(q(f, '.ai-content-toolbar__reading')!.querySelectorAll('button').length).toBe(2);
-  });
-
   it('switches to the compact layout on desktop when the panel is narrow, and back when wide', async () => {
     const f = setup(false);
     document.body.appendChild(f.nativeElement);
@@ -167,13 +154,9 @@ describe('AiContentToolbarComponent mobile layout', () => {
     f.nativeElement.remove();
   });
 
-  it('groups the read-aloud controls on desktop too', () => {
-    const f = setup(false, true);
-    expect(q(f, '.ai-content-toolbar__reading')!.querySelectorAll('button').length).toBe(2);
-  });
-
-  it('animates the equalizer while playing and freezes it while paused', () => {
-    expect(q(setup(true, true), '.ai-content-toolbar__eq')!.classList).not.toContain('paused');
-    expect(q(setup(true, true, true), '.ai-content-toolbar__eq')!.classList).toContain('paused');
+  it('leaves read-aloud to the viewer player', () => {
+    const f = setup(true);
+    expect(q(f, '.icon-stop')).toBeNull();
+    expect(q(f, '.icon-pause')).toBeNull();
   });
 });

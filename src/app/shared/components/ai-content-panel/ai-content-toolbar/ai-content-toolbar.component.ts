@@ -2,7 +2,6 @@ import { Component, inject, Input, Output, EventEmitter, signal, computed, Eleme
 import { CommonModule, NgTemplateOutlet } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AiPanelService } from '../../../services/ai-panel.service';
-import { TtsService } from '../../../services/tts.service';
 import { LanguageSelectComponent } from '../../language-select/language-select.component';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { TRANSLATION_LANGUAGES } from '../../../translation/translation-languages';
@@ -21,7 +20,6 @@ import { BreakpointService } from '../../../services/breakpoint.service';
 })
 export class AiContentToolbarComponent {
   aiPanelService = inject(AiPanelService);
-  ttsService = inject(TtsService);
   private breakpointService = inject(BreakpointService);
   private detailViewService = inject(DetailViewService, { optional: true });
 
@@ -32,7 +30,7 @@ export class AiContentToolbarComponent {
 
   translationLanguages = TRANSLATION_LANGUAGES;
 
-  /** Below this toolbar width the full row (toggle + 4 view buttons + reading + close) does not fit. */
+  /** Below this toolbar width the full row (toggle + 4 view buttons + close) does not fit. */
   static readonly COMPACT_BELOW_PX = 480;
 
   private readonly width = signal<number | null>(null);
@@ -113,14 +111,6 @@ export class AiContentToolbarComponent {
     if (code !== this.aiPanelService.summaryLanguage()) {
       this.aiPanelService.resummarize(code);
     }
-  }
-
-  onTtsPlayPause(): void {
-    this.ttsService.togglePlayPause();
-  }
-
-  onTtsStop(): void {
-    this.ttsService.stop();
   }
 
   onFullscreen(): void {

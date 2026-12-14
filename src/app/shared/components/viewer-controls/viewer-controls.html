@@ -117,21 +117,5 @@
     </div>
   }
 
-  @if (ttsService.isReading() && !aiPanelService.panelVisible()) {
-    @let ttsPlayPauseKey = ttsService.playbackBlocked() ? 'ai.tts-blocked'
-                           : ttsService.isPaused() ? 'ai.tts-resume' : 'ai.tts-pause';
-    <button class="button primary" (click)="onTtsPlayPause()"
-            [appCdkTooltip]="ttsPlayPauseKey | translate"
-            [title]="ttsPlayPauseKey | translate"
-            [attr.aria-label]="ttsPlayPauseKey | translate">
-      <i class="icon" [class.icon-pause]="!ttsService.isPaused()" [class.icon-play]="ttsService.isPaused()" aria-hidden="true"></i>
-    </button>
-    <button class="button primary" (click)="onTtsStop()" [appCdkTooltip]="'ai.tts-stop' | translate"
-            [title]="'ai.tts-stop' | translate"
-            [attr.aria-label]="'ai.tts-stop' | translate">
-      <i class="icon icon-stop" aria-hidden="true"></i>
-    </button>
-  }
-
 </div>
 }

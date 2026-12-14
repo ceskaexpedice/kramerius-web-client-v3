@@ -1,0 +1,261 @@
+// Floating read-aloud player: a pill centred over the viewer, on top of the
+// page (and the selection dimming), below dialogs. While the reader is
+// inactive it collapses to its "now playing" icon.
+:host {
+  position: absolute;
+  top: var(--spacing-x3);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 102;
+  max-width: calc(100% - var(--spacing-x4));
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+
+  &.placement-bottom {
+    top: auto;
+    bottom: calc(var(--spacing-x4) + var(--mobile-nav-bar-height, 0px));
+  }
+}
+
+.tts-bar {
+  // One fixed height for every state: room for the two status lines (title +
+  // "Pozastaveno"/translation) and the 32px buttons, so the bar never grows or
+  // shrinks as the state changes, and the collapsed badge is a circle of the
+  // same height. Follows the accessibility text scale through the font sizes.
+  --tts-bar-height: max(40px, calc((var(--font-size-small) + var(--font-size-xsmall)) * 1.25 + 2 * var(--spacing-x1)));
+
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--tts-bar-height);
+  gap: var(--spacing-x2);
+  padding: 0 var(--spacing-x1) 0 var(--spacing-x3);
+  border-radius: calc(var(--tts-bar-height) / 2);
+  background: var(--color-bg-base);
+  color: var(--color-text-base);
+  box-shadow: 0 4px 20px 2px rgba(0, 0, 0, 0.16);
+  min-width: 0;
+  position: relative;
+  transition: gap 300ms ease, padding 300ms ease;
+
+  // Text and buttons fold away to the left and right of the icon.
+  &__status,
+  &__actions {
+    max-width: 480px;
+    opacity: 1;
+    transition: max-width 300ms ease, opacity 200ms ease;
+  }
+
+  // Collapsed: a round "now playing" badge. Status and buttons are out of
+  // sight and out of reach (no focus, no clicks); the whole badge is one
+  // button that opens the controls again.
+  &--idle {
+    width: var(--tts-bar-height);
+    gap: 0;
+    padding: 0;
+    justify-content: center;
+
+    .tts-bar__status,
+    .tts-bar__actions {
+      max-width: 0;
+      opacity: 0;
+      overflow: hidden;
+      visibility: hidden;
+      // Hidden from focus only once folded, so the fold itself stays visible.
+      transition: max-width 300ms ease, opacity 200ms ease, visibility 0s linear 300ms;
+    }
+  }
+
+  &__expand {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  &__indicator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--color-primary);
+  }
+
+  &__spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: tts-bar-spin 0.8s linear infinite;
+  }
+
+  // "Now playing" equalizer; frozen flat while paused or blocked.
+  &__eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    width: 12px;
+    height: 12px;
+
+    i {
+      flex: 1;
+      height: 100%;
+      border-radius: 1px;
+      background: currentColor;
+      transform-origin: bottom;
+      animation: tts-bar-eq 0.9s ease-in-out infinite;
+
+      &:nth-child(2) {
+        animation-duration: 0.75s;
+        animation-delay: -0.3s;
+      }
+
+      &:nth-child(3) {
+        animation-duration: 1.05s;
+        animation-delay: -0.5s;
+      }
+    }
+
+    &.paused i {
+      animation: none;
+      transform: scaleY(0.35);
+    }
+  }
+
+  &__status {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  &__title {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semi-bold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Always one line, so the status is never taller than two lines.
+  &__detail {
+    display: flex;
+    column-gap: var(--spacing-x2);
+    font-size: var(--font-size-xsmall);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__state {
+    flex-shrink: 0;
+  }
+
+  &__translated {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &.blocked &__state {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semi-bold);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-x05);
+    flex-shrink: 0;
+  }
+
+  &__button {
+    background: transparent;
+    border-color: transparent;
+    color: var(--color-text-base);
+
+    &:hover {
+      background: var(--color-bg-light);
+    }
+  }
+
+  // Play/pause is the main control: the one solid button.
+  &__play {
+    background: var(--color-primary);
+    color: var(--color-text-on-color);
+
+    &:hover {
+      background: var(--color-primary-hover);
+    }
+  }
+
+  &.blocked &__play {
+    animation: tts-bar-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+// Phones: the settings shortcut makes way; the player spans the viewer width.
+@media (max-width: 603px) {
+  :host {
+    width: calc(100% - var(--spacing-x4));
+  }
+
+  .tts-bar {
+    width: 100%;
+    padding-left: var(--spacing-x2);
+  }
+
+  .tts-bar__status {
+    flex: 1;
+  }
+
+  .tts-bar--idle {
+    width: var(--tts-bar-height);
+    padding: 0;
+  }
+
+  .tts-bar__settings {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tts-bar,
+  .tts-bar__status,
+  .tts-bar__actions {
+    transition: none;
+  }
+
+  .tts-bar__eq i,
+  .tts-bar.blocked .tts-bar__play {
+    animation: none;
+  }
+
+  .tts-bar__spinner {
+    animation-duration: 2s;
+  }
+}
+
+@keyframes tts-bar-eq {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes tts-bar-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tts-bar-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 45%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-primary) 0%, transparent); }
+}

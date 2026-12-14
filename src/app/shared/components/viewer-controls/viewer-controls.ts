@@ -10,7 +10,6 @@ import { ConfigService } from '../../../core/config';
 import { AiPanelService } from '../../services/ai-panel.service';
 import { DetailViewService } from '../../../modules/detail-view-page/services/detail-view.service';
 import { MapViewerService } from '../../services/map-viewer.service';
-import { TtsService } from '../../services/tts.service';
 import { SliderComponent } from '../slider/slider.component';
 import { ToolbarAction } from '../toolbar-controls/toolbar-controls.component';
 import { AccessibilityService } from '../../services/accessibility.service';
@@ -33,7 +32,6 @@ export class ViewerControls implements OnInit {
   private epubService = inject(EpubService);
   private configService = inject(ConfigService);
   public aiPanelService = inject(AiPanelService);
-  public ttsService = inject(TtsService);
   private detailViewService = inject(DetailViewService, { optional: true });
   private mapViewerService = inject(MapViewerService, { optional: true });
   private accessibility = inject(AccessibilityService);
@@ -398,14 +396,6 @@ export class ViewerControls implements OnInit {
     }
   }
 
-  onTtsPlayPause(): void {
-    this.ttsService.togglePlayPause();
-  }
-
-  onTtsStop(): void {
-    this.ttsService.stop();
-  }
-
   onBackgroundRemovalChange(percent: number): void {
     this.mapVisibilityPercent = percent;
     const removal = 100 - percent;
@@ -466,20 +456,8 @@ export class ViewerControls implements OnInit {
       items.push({ id: 'book-mode', icon: 'icon-book-1', tooltip: 'viewer-controls.book-mode' });
     }
 
-    // Read-aloud controls. The floating layout renders these as their own
-    // buttons, but on compact viewports the whole column collapses into this
-    // menu — without them there is no way to stop reading (issue #161).
-    if (this.ttsService.isReading()) {
-      const blocked = this.ttsService.playbackBlocked();
-      const paused = this.ttsService.isPaused();
-      items.push({
-        id: 'tts-play-pause',
-        icon: paused ? 'icon-play' : 'icon-pause',
-        tooltip: blocked ? 'ai.tts-blocked' : paused ? 'ai.tts-resume' : 'ai.tts-pause',
-        dividerAbove: true,
-      });
-      items.push({ id: 'tts-stop', icon: 'icon-stop', tooltip: 'ai.tts-stop' });
-    }
+    // Read-aloud controls are not here: the floating player
+    // (TtsPlaybackBarComponent) carries them on every viewport.
 
     return items;
   }
@@ -513,12 +491,6 @@ export class ViewerControls implements OnInit {
         break;
       case 'book-mode':
         this.onBookMode();
-        break;
-      case 'tts-play-pause':
-        this.onTtsPlayPause();
-        break;
-      case 'tts-stop':
-        this.onTtsStop();
         break;
     }
   }

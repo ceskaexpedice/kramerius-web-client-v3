@@ -7,6 +7,7 @@ import { LanguageSelectComponent } from '../../../../shared/components/language-
 import { TtsVoiceDropdownComponent } from './tts-voice-dropdown/tts-voice-dropdown.component';
 import { AppTranslationService } from '../../../../shared/translation/app-translation.service';
 import { AiApiService, TtsProvider } from '../../../../shared/services/ai-api.service';
+import { TtsService } from '../../../../shared/services/tts.service';
 import { take } from 'rxjs/operators';
 import { TRANSLATION_LANGUAGES } from '../../../../shared/translation/translation-languages';
 import { Language } from '../../../../shared/translation/lang-picker/language';
@@ -26,6 +27,7 @@ export class SettingsReadSectionComponent implements OnInit {
 
   private translationService = inject(AppTranslationService);
   private aiApiService = inject(AiApiService);
+  private ttsService = inject(TtsService);
 
   readonly allLanguages = TRANSLATION_LANGUAGES;
   voiceEntries: TtsVoiceEntry[] = [];
@@ -96,6 +98,9 @@ export class SettingsReadSectionComponent implements OnInit {
     }
 
     this.previewingIndex = index;
+    // Two voices at once are unintelligible: the reading waits while a sample
+    // plays, and goes on in the saved voice from the player.
+    this.ttsService.pause();
     const sampleText = SAMPLE_TEXTS[entry.langCode] || SAMPLE_TEXTS['en'];
 
     this.aiApiService.textToSpeech(sampleText, entry.langCode, entry.provider as TtsProvider, entry.voice)

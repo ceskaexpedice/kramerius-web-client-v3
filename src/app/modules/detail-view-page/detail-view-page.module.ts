@@ -34,6 +34,7 @@ import { ViewerTapToggleDirective } from '../../shared/directives/viewer-tap-tog
 import { FavoritesPopupComponent } from '../../shared/components/favorites-popup/favorites-popup.component';
 import {InlineLoaderComponent} from '../../shared/components/inline-loader/inline-loader.component';
 import { SelectionModeInfoComponent } from '../../shared/components/selection-mode-info/selection-mode-info.component';
+import { TtsPlaybackBarComponent } from '../../shared/components/tts-playback-bar/tts-playback-bar.component';
 import { DetailArticlesListComponent } from './components/detail-articles-list/detail-articles-list.component';
 import { DetailPartsListComponent } from './components/detail-parts-list/detail-parts-list.component';
 import {DocumentAccessDenied} from './components/access-denied/document-access-denied/document-access-denied';
@@ -105,6 +106,7 @@ const routes: Routes = [
 		FavoritesPopupComponent,
 		InlineLoaderComponent,
 		SelectionModeInfoComponent,
+		TtsPlaybackBarComponent,
 		DetailArticlesListComponent,
 		DetailPartsListComponent,
 		DocumentAccessDenied,

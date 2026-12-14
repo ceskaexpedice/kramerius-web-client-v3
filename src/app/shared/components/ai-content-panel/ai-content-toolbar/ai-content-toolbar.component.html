@@ -50,31 +50,6 @@
       <ng-container *ngTemplateOutlet="viewActions"></ng-container>
     }
 
-    @if (ttsService.isReading()) {
-      <!-- Read-aloud as one solid block, the most prominent control while reading;
-           the equalizer moves only while audio actually plays. -->
-      <div class="ai-content-toolbar__reading">
-      <span class="ai-content-toolbar__eq" aria-hidden="true"
-            [class.paused]="ttsService.isPaused() || ttsService.playbackBlocked()">
-        <i></i><i></i><i></i>
-      </span>
-      @let ttsPlayPauseLabel = (ttsService.playbackBlocked() ? 'ai.tts-blocked'
-                                : ttsService.isPaused() ? 'ai.tts-resume' : 'ai.tts-pause') | translate;
-      <button class="button square-button reading-button" (click)="onTtsPlayPause()"
-              [attr.aria-label]="ttsPlayPauseLabel"
-              [appCdkTooltip]="ttsPlayPauseLabel" tooltipPosition="bottom"
-              [title]="ttsPlayPauseLabel">
-        <i class="icon" [class.icon-pause]="!ttsService.isPaused()" [class.icon-play]="ttsService.isPaused()" aria-hidden="true"></i>
-      </button>
-      <button class="button square-button reading-button" (click)="onTtsStop()"
-              [attr.aria-label]="'ai.tts-stop' | translate"
-              [appCdkTooltip]="'ai.tts-stop' | translate" tooltipPosition="bottom"
-              [title]="'ai.tts-stop' | translate">
-        <i class="icon icon-stop" aria-hidden="true"></i>
-      </button>
-      </div>
-    }
-
     @let closeLabel = (isFullscreen ? 'ai.exit-fullscreen' : 'ai.close-panel') | translate;
     <button class="button square-button close-button tertiary transparent" (click)="onClose()"
             [attr.aria-label]="closeLabel"

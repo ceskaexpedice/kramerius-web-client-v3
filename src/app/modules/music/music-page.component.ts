@@ -301,7 +301,6 @@ export class MusicPageComponent implements OnInit, OnDestroy {
   private static readonly VIEWER_MENU_ACTION_IDS = new Set([
     'select-area', 'fullscreen', 'fit-to-screen', 'fit-to-width',
     'zoom-lock', 'scroll-mode', 'rotate', 'page-text', 'book-mode',
-    'tts-play-pause', 'tts-stop',
   ]);
 
   /**

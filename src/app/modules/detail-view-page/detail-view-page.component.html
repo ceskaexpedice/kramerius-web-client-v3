@@ -287,6 +287,13 @@
               }
             }
           }
+
+          <!-- The read-aloud player, over the viewer whatever its mode (selection,
+               AI panel open or closed, phone). With the AI panel alone it moves
+               to the panel's bottom edge below. -->
+          @if (!(aiPanelService.panelVisible() && aiPanelService.effectivePanelMode() === 'ai-only')) {
+            <app-tts-playback-bar></app-tts-playback-bar>
+          }
         </div>
 
 
@@ -326,6 +333,9 @@
 
         @if (aiPanelService.panelVisible()) {
           <app-ai-content-panel></app-ai-content-panel>
+        }
+        @if (aiPanelService.panelVisible() && aiPanelService.effectivePanelMode() === 'ai-only') {
+          <app-tts-playback-bar placement="bottom"></app-tts-playback-bar>
         }
       </div>
       <!--

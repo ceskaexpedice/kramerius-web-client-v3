@@ -38,9 +38,11 @@
   }
 
   @if (showAi) {
+    <!-- While reading, the same button stops it, and says so. -->
+    @let readKey = ttsService.isReading() ? 'ai.tts-stop' : 'ai.read-aloud';
     <button (click)="onRead()" class="button tertiary outlined" [class.active]="ttsService.isReading()"
-      [attr.aria-label]="'ai.read-aloud' | translate" [appCdkTooltip]="'ai.read-aloud' | translate" tooltipPosition="right" [title]="'ai.read-aloud' | translate">
-      <i class="icon icon-voice-square" aria-hidden="true"></i>
+      [attr.aria-label]="readKey | translate" [appCdkTooltip]="readKey | translate" tooltipPosition="right" [title]="readKey | translate">
+      <i class="icon" [class.icon-voice-square]="!ttsService.isReading()" [class.icon-stop]="ttsService.isReading()" aria-hidden="true"></i>
     </button>
 
     <button (click)="onTranslate()" class="button tertiary outlined"
