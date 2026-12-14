@@ -8,6 +8,11 @@ import { IIIFViewerService } from './iiif-viewer.service';
 import { SettingsService } from '../../modules/settings/settings.service';
 import { ToastService } from './toast.service';
 import { AiPanelService } from './ai-panel.service';
+import { AppTranslationService } from '../translation/app-translation.service';
+
+/** Google voices exist for every language here except Latin. */
+const googleTtsSupports = (lang: string) => lang !== 'la';
+const appTranslationStub = { provide: AppTranslationService, useValue: { currentLanguage: () => ({ code: 'sk' }) } };
 
 /**
  * Regression tests for issue #161: on mobile, a blocked autoplay made reading
@@ -17,7 +22,7 @@ import { AiPanelService } from './ai-panel.service';
 describe('TtsService playback failure handling', () => {
   let service: TtsService;
   let detailViewStub: { pages: { pid: string }[]; goToPage: jasmine.Spy };
-  let aiApiStub: { textToSpeech: jasmine.Spy; detectLanguage: jasmine.Spy; translate: jasmine.Spy };
+  let aiApiStub: { textToSpeech: jasmine.Spy; detectLanguage: jasmine.Spy; translate: jasmine.Spy; googleTtsSupports: (l: string) => boolean };
   let audio: HTMLAudioElement;
 
   /** Blocks so we can tell "advanced" from "held position". */
@@ -37,7 +42,8 @@ describe('TtsService playback failure handling', () => {
       textToSpeech: jasmine.createSpy('textToSpeech').and.returnValue(of('AAAA')),
       detectLanguage: jasmine.createSpy('detectLanguage').and.returnValue(of('cs')),
       translate: jasmine.createSpy('translate').and.callFake((t: string) => of(t)),
-    };
+      googleTtsSupports,
+    } as any;
 
     TestBed.configureTestingModule({
       providers: [
@@ -57,6 +63,7 @@ describe('TtsService playback failure handling', () => {
         { provide: SettingsService, useValue: { settings: null } },
         { provide: ToastService, useValue: { show: () => {} } },
         { provide: AiPanelService, useValue: { showReadAlongText: () => {} } },
+        appTranslationStub,
       ],
     });
     service = TestBed.inject(TtsService);
@@ -187,6 +194,7 @@ describe('TtsService reading a selected area', () => {
           textToSpeech: () => of('AAAA'),
           detectLanguage: () => of('cs'),
           translate: (t: string) => of(t),
+          googleTtsSupports,
         } },
         { provide: DetailViewService, useValue: detailViewStub },
         { provide: IIIFViewerService, useValue: {
@@ -196,6 +204,7 @@ describe('TtsService reading a selected area', () => {
         { provide: SettingsService, useValue: { settings: null } },
         { provide: ToastService, useValue: { show: toastShow } },
         { provide: AiPanelService, useValue: { showReadAlongText: () => {} } },
+        appTranslationStub,
       ],
     });
     service = TestBed.inject(TtsService);
@@ -261,12 +270,14 @@ describe('TtsService and the AI panel', () => {
           textToSpeech: () => of('AAAA'),
           detectLanguage: () => of('cs'),
           translate: (t: string) => of(t),
+          googleTtsSupports,
         } },
         { provide: DetailViewService, useValue: { pages: [{ pid: 'page-1' }], goToPage: () => {} } },
         { provide: IIIFViewerService, useValue: { showTtsHighlight: () => {}, clearTtsHighlight: () => {} } },
         { provide: SettingsService, useValue: { settings: ttsVoices ? { ttsVoices } : null } },
         { provide: ToastService, useValue: { show: () => {} } },
         { provide: AiPanelService, useValue: { showReadAlongText } },
+        appTranslationStub,
       ],
     });
     service = TestBed.inject(TtsService);
@@ -294,5 +305,74 @@ describe('TtsService and the AI panel', () => {
     service.startReading('page-1', undefined, region);
 
     expect(showReadAlongText).toHaveBeenCalledOnceWith('page-1', region, undefined);
+  });
+});
+
+/**
+ * #161: a Latin book on a phone with no voices set skipped three paragraphs in
+ * silence and stopped. Google has no Latin voice, so every block failed.
+ */
+describe('TtsService language without a Google voice', () => {
+  let service: TtsService;
+  let textToSpeech: jasmine.Spy;
+  let translate: jasmine.Spy;
+  let toastShow: jasmine.Spy;
+
+  function configure(lang: string, ttsVoices: unknown[] | null = null): void {
+    textToSpeech = jasmine.createSpy('textToSpeech').and.returnValue(of('AAAA'));
+    translate = jasmine.createSpy('translate').and.callFake((t: string) => of(`[${t}]`));
+    toastShow = jasmine.createSpy('show');
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        TtsService,
+        { provide: AltoService, useValue: { fetchBlocksForReading: () => of([{ text: 'lorem' }, { text: 'ipsum' }, { text: 'dolor' }]) } },
+        { provide: AiApiService, useValue: { textToSpeech, translate, detectLanguage: () => of(lang), googleTtsSupports } },
+        { provide: DetailViewService, useValue: { pages: [{ pid: 'page-1' }], goToPage: () => {} } },
+        { provide: IIIFViewerService, useValue: { showTtsHighlight: () => {}, clearTtsHighlight: () => {} } },
+        { provide: SettingsService, useValue: { settings: ttsVoices ? { ttsVoices } : null } },
+        { provide: ToastService, useValue: { show: toastShow } },
+        { provide: AiPanelService, useValue: { showReadAlongText: () => {} } },
+        appTranslationStub,
+      ],
+    });
+    service = TestBed.inject(TtsService);
+    spyOn((service as any).audio as HTMLAudioElement, 'play').and.returnValue(Promise.resolve());
+  }
+
+  afterEach(() => service.stop());
+
+  it('translates the text to the UI language and reads it with that voice', () => {
+    configure('la');
+    service.startReading('page-1');
+
+    expect(translate).toHaveBeenCalledWith('lorem', 'sk');
+    expect(textToSpeech).toHaveBeenCalledWith('[lorem]', 'sk', 'google', undefined);
+  });
+
+  it('reads a language Google has as is', () => {
+    configure('de');
+    service.startReading('page-1');
+
+    expect(translate).not.toHaveBeenCalled();
+    expect(textToSpeech).toHaveBeenCalledWith('lorem', 'de', 'google', undefined);
+  });
+
+  it('keeps a voice the reader set for other languages', () => {
+    configure('la', [{ langCode: 'en', voice: 'en-voice', isPrimary: true }]);
+    service.startReading('page-1');
+
+    expect(textToSpeech).toHaveBeenCalledWith('[lorem]', 'en', 'google', 'en-voice');
+  });
+
+  it('tells the reader when reading keeps failing instead of stopping silently', async () => {
+    configure('cs');
+    textToSpeech.and.returnValue(throwError(() => new Error('api down')));
+
+    service.startReading('page-1');
+    await new Promise(r => setTimeout(r, 0));
+
+    expect(service.isReading()).toBe(false);
+    expect(toastShow).toHaveBeenCalledWith('ai.read-aloud-failed');
   });
 });

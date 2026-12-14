@@ -797,6 +797,7 @@
   "ai.login-register-link": "Kaip užsiregistruoti ir ką gausiu?",
   "ai.login-button": "Prisijungti",
   "ai.quota-exceeded": "Mėnesio AI funkcijų limitas išnaudotas. Bandykite vėliau.",
+  "ai.read-aloud-failed": "Nepavyko perskaityti garsiai. Bandykite dar kartą.",
   "settings.tts.language": "Kalba",
   "settings.tts.voice": "Balsas",
   "settings.tts.preview": "Peržiūra",

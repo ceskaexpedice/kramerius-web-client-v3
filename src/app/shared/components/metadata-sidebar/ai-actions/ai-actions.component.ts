@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { TtsService } from '../../../services/tts.service';
 import { AiPanelService } from '../../../services/ai-panel.service';
@@ -30,6 +30,12 @@ export class AiActionsComponent {
   private settingsService = inject(SettingsService);
   documentInfoService = inject(DocumentInfoService);
   private iiifViewerService = inject(IIIFViewerService);
+
+  /**
+   * An action was started (reading, translation, summary). The mobile detail
+   * closes its bottom panel on it: the panel covered the output (#161).
+   */
+  readonly actionStarted = output<void>();
 
   /**
    * Whether the page has any OCR to work with.
@@ -125,6 +131,7 @@ export class AiActionsComponent {
       this.ttsService.stop();
     } else {
       this.ttsService.startReading(pid, this.detailViewService.document?.uuid, this.selectedRegion());
+      this.actionStarted.emit();
     }
   }
 
@@ -133,6 +140,7 @@ export class AiActionsComponent {
     const pid = this.detailViewService.currentPagePid;
     if (!pid) return;
     this.aiPanelService.showTranslation(pid, undefined, this.selectedRegion());
+    this.actionStarted.emit();
   }
 
   onSummarize(): void {
@@ -140,6 +148,7 @@ export class AiActionsComponent {
     const pid = this.detailViewService.currentPagePid;
     if (!pid) return;
     this.aiPanelService.showSummary(pid, this.selectedRegion());
+    this.actionStarted.emit();
   }
 
   /**

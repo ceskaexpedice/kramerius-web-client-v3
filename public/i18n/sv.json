@@ -797,6 +797,7 @@
   "ai.login-register-link": "Hur registrerar jag mig och vad får jag?",
   "ai.login-button": "Logga in",
   "ai.quota-exceeded": "Den månatliga gränsen för AI-funktioner är nådd. Försök igen senare.",
+  "ai.read-aloud-failed": "Uppläsningen misslyckades. Försök igen.",
   "settings.tts.language": "Språk",
   "settings.tts.voice": "Röst",
   "settings.tts.preview": "Förhandsvisning",

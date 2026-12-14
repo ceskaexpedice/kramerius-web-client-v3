@@ -840,6 +840,7 @@
   "ai.login-register-link": "How can I register and what do I get?",
   "ai.login-button": "Log in",
   "ai.quota-exceeded": "The monthly AI usage limit has been reached. Please try again later.",
+  "ai.read-aloud-failed": "Reading aloud failed. Please try again.",
   "ai.disabled-license": "The document is protected by copyright, AI features are not available.",
   "ai.disabled-missing-data": "The document does not contain the required metadata, AI features are not available.",
   "ai.no-text-in-selection": "No text found in the selected area.",

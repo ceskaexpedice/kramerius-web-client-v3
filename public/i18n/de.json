@@ -837,6 +837,7 @@
   "ai.login-register-link": "Wie kann ich mich registrieren und was bekomme ich?",
   "ai.login-button": "Anmelden",
   "ai.quota-exceeded": "Das monatliche Limit für KI-Funktionen ist erreicht. Bitte versuchen Sie es später erneut.",
+  "ai.read-aloud-failed": "Das Vorlesen ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
   "ai.disabled-license": "Das Dokument ist urheberrechtlich geschützt, KI-Funktionen sind nicht verfügbar.",
   "ai.disabled-missing-data": "Das Dokument enthält nicht die erforderlichen Metadaten, KI-Funktionen sind nicht verfügbar.",
   "ai.no-text-in-selection": "Im ausgewählten Bereich wurde kein Text gefunden.",

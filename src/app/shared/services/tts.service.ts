@@ -6,6 +6,7 @@ import { DetailViewService } from '../../modules/detail-view-page/services/detai
 import { IIIFViewerService } from './iiif-viewer.service';
 import { SettingsService } from '../../modules/settings/settings.service';
 import { ToastService } from './toast.service';
+import { AppTranslationService } from '../translation/app-translation.service';
 import { Observable, of } from 'rxjs';
 import { take, switchMap } from 'rxjs/operators';
 
@@ -19,6 +20,7 @@ export class TtsService {
   private settingsService = inject(SettingsService);
   private toastService = inject(ToastService);
   private aiPanelService = inject(AiPanelService);
+  private appTranslation = inject(AppTranslationService);
 
   private audio = new Audio();
   private prefetchedAudio: string | null = null;
@@ -437,7 +439,8 @@ export class TtsService {
     this.consecutiveFailures++;
     if (this.consecutiveFailures >= TtsService.MAX_CONSECUTIVE_FAILURES) {
       console.error(`TTS: stopping after ${this.consecutiveFailures} consecutive failures`);
-      this.stop();
+      // Say so: a silent stop looked like the reading skipping through the page.
+      this.abortWithError('ai.read-aloud-failed');
       return;
     }
 
@@ -513,7 +516,7 @@ export class TtsService {
 
     const settings = this.settingsService.settings;
     const voices = settings?.ttsVoices;
-    if (!voices?.length) return { provider: this._provider() };
+    if (!voices?.length) return this.defaultVoice(lang);
 
     // Look for exact language match
     const langEntry = voices.find(v => v.langCode === lang && v.voice);
@@ -523,7 +526,19 @@ export class TtsService {
     const primary = voices.find(v => v.isPrimary && v.voice);
     if (primary) return { voice: primary.voice, provider: primary.provider || this._provider(), voiceLangCode: primary.langCode };
 
-    return { provider: this._provider() };
+    return this.defaultVoice(lang);
+  }
+
+  /**
+   * No voice is set for the language: the API default voice reads it. Google has
+   * no voice for some languages (Latin), so such text is translated to the UI
+   * language and read in that one instead (#161).
+   */
+  private defaultVoice(lang: string): { provider: TtsProvider; voiceLangCode?: string } {
+    const provider = this._provider();
+    if (provider !== 'google' || this.aiApiService.googleTtsSupports(lang)) return { provider };
+    const uiLang = this.appTranslation.currentLanguage().code.split('-')[0];
+    return { provider, voiceLangCode: this.aiApiService.googleTtsSupports(uiLang) ? uiLang : 'cs' };
   }
 
   /**

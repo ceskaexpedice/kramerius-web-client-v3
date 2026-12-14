@@ -6,6 +6,7 @@ import { AiApiService, isQuotaExceeded, AI_QUOTA_EXCEEDED } from './ai-api.servi
 import { AuthService } from '../../core/auth/auth.service';
 import { ConfigService } from '../../core/config/config.service';
 import { TtsService } from './tts.service';
+import { AppTranslationService } from '../translation/app-translation.service';
 import { AltoService } from './alto.service';
 import { DetailViewService } from '../../modules/detail-view-page/services/detail-view.service';
 import { IIIFViewerService } from './iiif-viewer.service';
@@ -125,7 +126,8 @@ describe('AI quota exhaustion', () => {
         textToSpeech: jasmine.createSpy('textToSpeech').and.returnValue(of('AAAA')),
         detectLanguage: jasmine.createSpy('detectLanguage').and.returnValue(of('cs')),
         translate: jasmine.createSpy('translate').and.callFake((t: string) => of(t)),
-      };
+        googleTtsSupports: () => true,
+      } as any;
       toastStub = { show: jasmine.createSpy('show') };
 
       TestBed.resetTestingModule();
@@ -147,6 +149,7 @@ describe('AI quota exhaustion', () => {
           { provide: SettingsService, useValue: { settings: null } },
           { provide: ToastService, useValue: toastStub },
           { provide: AiPanelService, useValue: { showReadAlongText: () => {} } },
+          { provide: AppTranslationService, useValue: { currentLanguage: () => ({ code: 'cs' }) } },
         ],
       });
       service = TestBed.inject(TtsService);
@@ -211,10 +214,10 @@ describe('AI quota exhaustion', () => {
       await settle();
 
       // The failure ceiling still governs ordinary errors, so more than one
-      // block is attempted and no quota message is shown.
+      // block is attempted, and the stop says reading failed, not the quota (#161).
       expect(aiApiStub.textToSpeech.calls.count()).toBeGreaterThan(1);
-      expect(service.error()).toBeNull();
-      expect(toastStub.show).not.toHaveBeenCalled();
+      expect(service.error()).toBe('ai.read-aloud-failed');
+      expect(toastStub.show).not.toHaveBeenCalledWith('ai.quota-exceeded');
     });
 
     it('clears a previous quota error when the user starts reading again', async () => {

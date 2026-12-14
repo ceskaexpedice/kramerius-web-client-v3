@@ -444,7 +444,8 @@
             </app-search-results-sidebar>
           }
           @case ('ai') {
-            <app-ai-actions></app-ai-actions>
+            <!-- The output appears under the panel: close it once an action starts. -->
+            <app-ai-actions (actionStarted)="onMobileSectionClosed()"></app-ai-actions>
           }
         }
       </div>
