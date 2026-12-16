@@ -257,12 +257,35 @@ export class DetailPagesGridComponent implements OnDestroy {
       return;
     }
 
-    // Only scroll when the row is outside the rendered range — scrolling on
-    // every page change would fight the user's own scrolling.
-    const range = viewport.getRenderedRange();
-    if (rowIndex >= range.start && rowIndex < range.end) return;
+    const offset = this.offsetToReveal(rowIndex, viewport);
+    if (offset !== null) viewport.scrollToOffset(offset, 'smooth');
+  }
 
-    viewport.scrollToIndex(rowIndex, 'smooth');
+  /**
+   * Offset that brings the row into view, or null when it is already in view.
+   * This used to check the rendered range, which holds 2–4 buffer rows past
+   * each edge, so paging with the arrows ran up to three rows off-screen
+   * before the grid followed (#212). Now the check uses the visible area,
+   * minus one row of context at each edge: the grid moves one row at a time
+   * and the next and previous rows stay in view. A row that is already
+   * visible does not move, so the grid does not fight the user's own
+   * scrolling.
+   */
+  private offsetToReveal(rowIndex: number, viewport: CdkVirtualScrollViewport): number | null {
+    const element = viewport.elementRef.nativeElement;
+    const rowHeight = this.rowHeight();
+    const viewTop = element.scrollTop;
+    const viewHeight = element.clientHeight;
+    // A viewport that fits fewer than three rows has no room for context rows.
+    const margin = viewHeight >= rowHeight * 3 ? rowHeight : 0;
+    const rowTop = rowIndex * rowHeight;
+    const rowBottom = rowTop + rowHeight;
+
+    let offset: number | null = null;
+    if (rowTop < viewTop + margin) offset = Math.max(0, rowTop - margin);
+    else if (rowBottom > viewTop + viewHeight - margin) offset = rowBottom + margin - viewHeight;
+    // Already there: the first rows sit inside the top margin at offset 0.
+    return offset !== null && Math.abs(offset - viewTop) >= 1 ? offset : null;
   }
 
   /**

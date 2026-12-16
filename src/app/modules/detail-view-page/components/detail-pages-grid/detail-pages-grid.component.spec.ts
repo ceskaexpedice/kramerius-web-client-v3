@@ -306,4 +306,59 @@ describe('DetailPagesGridComponent virtualization', () => {
 
     expect(element.scrollTop).toBeCloseTo(3000, 0);
   });
+  // Paging with the arrows used to run up to three rows past the visible area
+  // before the grid followed: the check used the rendered range, which holds
+  // buffer rows beyond each edge (#212).
+  it('keeps the active row and one row of context visible while paging', async () => {
+    render();
+    await settleViewport();
+    await frames(2);
+
+    const viewport = gridInstance().viewport!;
+    const element = viewport.elementRef.nativeElement;
+    // Land instantly instead of animating, so each step reads the final offset.
+    spyOn(viewport, 'scrollToOffset').and.callFake((offset: number) => {
+      element.scrollTop = offset;
+    });
+
+    const rowHeight = gridInstance().rowHeight();
+    const check = (step: string) => {
+      const row = Math.floor(currentPageIndex() / COLUMNS);
+      const top = row * rowHeight;
+      expect(top - rowHeight).withContext(`${step}: previous row`).toBeGreaterThanOrEqual(element.scrollTop - 1);
+      expect(top + 2 * rowHeight).withContext(`${step}: next row`)
+        .toBeLessThanOrEqual(element.scrollTop + element.clientHeight + 1);
+    };
+
+    for (let page = 3; page <= 60; page++) {
+      currentPageIndex.set(page);
+      fixture.detectChanges();
+      await Promise.resolve();
+      check(`forward to ${page}`);
+    }
+    // The grid moved one row at a time, not in jumps of several rows.
+    const forwardTop = element.scrollTop;
+    expect(forwardTop).toBeGreaterThan(0);
+
+    for (let page = 59; page >= 3; page--) {
+      currentPageIndex.set(page);
+      fixture.detectChanges();
+      await Promise.resolve();
+      check(`back to ${page}`);
+    }
+  });
+
+  it('does not scroll when the active page is already in view', async () => {
+    render();
+    await settleViewport();
+    await frames(2);
+
+    const viewport = gridInstance().viewport!;
+    const spy = spyOn(viewport, 'scrollToOffset');
+    currentPageIndex.set(4);
+    fixture.detectChanges();
+    await Promise.resolve();
+
+    expect(spy).not.toHaveBeenCalled();
+  });
 });
