@@ -31,7 +31,7 @@ import {
 import { customDefinedFacetsEnum, facetKeysEnum } from '../../modules/search-results-page/const/facets';
 import { AdvancedSearchService } from './advanced-search.service';
 import { BaseFilterService } from './base-filter.service';
-import { appendToAdvancedQuery, buildDateOverlapQuery, buildYearRangeQuery, normalizeDateRangeParams } from '../utils/date-range-query';
+import { appendToAdvancedQuery, buildDateOverlapQuery, buildYearRangeQuery, dateFiltersWithinYears, normalizeDateRangeParams } from '../utils/date-range-query';
 import { ConfigService } from '../../core/config/config.service';
 import { ALL_SOURCES } from '../utils/cdk-source.constants';
 import { Metadata } from '../models/metadata.model';
@@ -55,12 +55,31 @@ export class PeriodicalService extends BaseFilterService {
   selectedYear = signal<string | null>(null);
 
   /**
-   * Dates the date-range filter may select from: the first..last issue of the
-   * opened volume (or 1.1. of the periodical's first year .. 31.12. of its last
-   * year on the years level). Null bounds = unrestricted.
+   * Dates the date-range filter may select from: 1.1. of the periodical's first
+   * year .. 31.12. of its last year - on the years level and inside a volume
+   * alike, so a range reaching past the opened volume can be entered (#50; it
+   * then leads back to the years level). Null bounds = unrestricted.
    */
   dateFilterBounds = signal<{ min: Date | null; max: Date | null }>({ min: null, max: null });
+  /**
+   * The whole periodical's publication years (the root's, also inside a volume).
+   * Bounds the year-range slider. Nulls until known.
+   */
+  periodicalYearSpan = signal<{ start: number | null; end: number | null }>({ start: null, end: null });
+  /**
+   * The date the date picker opens on: the opened volume's first issue (so it
+   * does not open on days the volume has no issue for), or 1.1. of the
+   * periodical's first year on the years level.
+   */
+  dateFilterDefault = signal<Date | null>(null);
   private dateFilterBoundsPid: string | null = null;
+  /**
+   * `volumePid|dateFrom|dateTo` of the last volume left because the filter
+   * exceeded it. Auto-open never re-enters it with the same filter, so volume
+   * metadata whose years disagree with the years list can't make the two
+   * redirects (both replaceUrl) bounce between title and volume forever.
+   */
+  private leftVolumeForFilter: string | null = null;
 
   // Single write path for selectedYear, so specs can intercept the writes.
   private setSelectedYear(value: string | null) {
@@ -508,12 +527,16 @@ export class PeriodicalService extends BaseFilterService {
       }
       this.viewMode.set(ViewMode.Timeline);
     } else if (model === 'periodicalvolume') {
-      // A date filter outside this volume's year would leave the view empty;
-      // jump back to the years timeline (keeping the filter) instead.
-      if (this.dateFilterMissesVolume()) {
+      // A date/year filter reaching beyond this volume's year(s) would only show
+      // the part inside the volume (#50: 1897-12-01..1898-12-31 in volume 1897
+      // listed 1897 only). The years level lists matching issues across all
+      // volumes, so move there, keeping the filter. replaceUrl: the volume URL
+      // carrying that filter never showed anything, Back should skip it.
+      if (this.dateFilterExceedsVolume()) {
         const rootPid = this.metadata?.rootPid;
         if (rootPid && rootPid !== this.uuid) {
-          this.router.navigate([APP_ROUTES_ENUM.PERIODICAL_VIEW, rootPid], { queryParamsHandling: 'preserve' });
+          this.leftVolumeForFilter = this.volumeFilterKey(this.uuid);
+          this.router.navigate([APP_ROUTES_ENUM.PERIODICAL_VIEW, rootPid], { queryParamsHandling: 'preserve', replaceUrl: true });
           return;
         }
       }
@@ -526,10 +549,12 @@ export class PeriodicalService extends BaseFilterService {
   }
 
   /**
-   * Restricts the date-range filter to dates that actually exist in the opened
-   * document: a volume's first..last issue (fetched from its children, since the
-   * volume's own date.min/date.max cover the whole year), a periodical's whole
-   * year span. The year bounds are applied immediately as a fallback.
+   * Sets the date/year filter limits for the opened document. They always span
+   * the whole periodical (inside a volume the root's years are fetched; the
+   * volume's own years are the fallback until then), so a range beyond the
+   * volume can be entered. Only the picker's opening date stays on the volume:
+   * its first issue (fetched from its children, since the volume's own
+   * date.min/date.max cover the whole year).
    */
   private updateDateFilterBounds(meta: Metadata): void {
     const pid = meta?.uuid;
@@ -537,27 +562,44 @@ export class PeriodicalService extends BaseFilterService {
     if (meta.model !== 'periodical' && meta.model !== 'periodicalvolume') return;
     this.dateFilterBoundsPid = pid;
 
-    const startYear = Number(meta.dateRangeStartYear);
-    const endYear = Number(meta.dateRangeEndYear ?? meta.dateRangeStartYear);
-    this.dateFilterBounds.set({
-      min: Number.isFinite(startYear) && startYear > 0 ? new Date(startYear, 0, 1) : null,
-      max: Number.isFinite(endYear) && endYear > 0 ? new Date(endYear, 11, 31) : null,
-    });
+    this.applyPeriodicalYearSpan(meta.dateRangeStartYear, meta.dateRangeEndYear);
+    const start = this.periodicalYearSpan().start;
+    this.dateFilterDefault.set(start ? new Date(start, 0, 1) : null);
 
     if (meta.model !== 'periodicalvolume') return;
+
+    const rootPid = meta.rootPid;
+    if (rootPid && rootPid !== pid) {
+      this.solrService.getDetailItem(rootPid).pipe(take(1)).subscribe({
+        next: (root: any) => {
+          if (this.dateFilterBoundsPid !== pid || !root) return; // navigated away meanwhile
+          this.applyPeriodicalYearSpan(root['date_range_start.year'], root['date_range_end.year']);
+        },
+        error: () => { /* keep the volume's years */ }
+      });
+    }
 
     const params = this.route.snapshot.queryParams;
     const cdkCollection = this.configService.isCdk() ? (params?.['source'] || null) : null;
     this.solrService.getPeriodicalVolumeIssueDateBounds(pid, cdkCollection).pipe(take(1)).subscribe({
-      next: ({ min, max }) => {
+      next: ({ min }) => {
         if (this.dateFilterBoundsPid !== pid) return; // navigated away meanwhile
-        const current = this.dateFilterBounds();
-        this.dateFilterBounds.set({
-          min: min ? parseIsoDay(min) : current.min,
-          max: max ? parseIsoDay(max) : current.max,
-        });
+        if (min) this.dateFilterDefault.set(parseIsoDay(min));
       },
-      error: () => { /* keep the year fallback */ }
+      error: () => { /* keep 1.1. of the volume's year */ }
+    });
+  }
+
+  private applyPeriodicalYearSpan(startValue: unknown, endValue: unknown): void {
+    const valid = (n: number) => Number.isFinite(n) && n > 0;
+    const startYear = Number(startValue);
+    const endYear = Number(endValue ?? startValue);
+    const start = valid(startYear) ? startYear : null;
+    const end = valid(endYear) ? endYear : start;
+    this.periodicalYearSpan.set({ start, end });
+    this.dateFilterBounds.set({
+      min: start ? new Date(start, 0, 1) : null,
+      max: end ? new Date(end, 11, 31) : null,
     });
   }
 
@@ -567,42 +609,48 @@ export class PeriodicalService extends BaseFilterService {
   }
 
   /**
-   * True when a dateFrom/dateTo filter is active but its year span does not
-   * overlap the currently opened volume's year(s) — the issue list would be
-   * empty, so the caller should navigate back to the years timeline.
+   * True when a date or year filter is active and reaches beyond the currently
+   * opened volume's year(s) - partly or wholly. The volume would show only the
+   * part inside it (or nothing), so the caller moves to the years level.
    */
-  private dateFilterMissesVolume(): boolean {
-    const { dateFrom, dateTo } = normalizeDateRangeParams(this.route.snapshot.queryParams);
-    if (!dateFrom && !dateTo) return false;
-
+  private dateFilterExceedsVolume(): boolean {
     const meta = this.metadata;
-    const volStart = meta?.dateRangeStartYear ?? parseInt(meta?.dateStr ?? '', 10);
-    const volEnd = meta?.dateRangeEndYear ?? volStart;
+    const volStart = Number(meta?.dateRangeStartYear ?? parseInt(meta?.dateStr ?? '', 10));
+    const volEnd = Number(meta?.dateRangeEndYear ?? volStart);
     if (!Number.isFinite(volStart)) return false;
-
-    const fromYear = dateFrom ? parseInt(dateFrom.slice(0, 4), 10) : null;
-    const toYear = dateTo ? parseInt(dateTo.slice(0, 4), 10) : null;
-    const overlaps = (toYear === null || volStart <= toYear) && (fromYear === null || volEnd >= fromYear);
-    return !overlaps;
+    return !dateFiltersWithinYears(this.route.snapshot.queryParams, volStart, Number.isFinite(volEnd) ? volEnd : volStart);
   }
 
   /**
    * When a date filter within a single year leaves exactly one matching year
    * on the years level, open that year's calendar directly (filter preserved).
+   *
+   * replaceUrl (#50): the years-level URL with that filter only ever redirects
+   * here. Pushed, Back returned to it and it redirected into the volume again -
+   * the user could not get back to the title.
    */
   private maybeAutoOpenSingleYear(): void {
     if (this.metadata?.model !== 'periodical') return;
     if (this.hasSubmittedQuery()) return;
 
-    const { dateFrom, dateTo } = normalizeDateRangeParams(this.route.snapshot.queryParams);
+    const params = this.route.snapshot.queryParams;
+    const { dateFrom, dateTo } = normalizeDateRangeParams(params);
     if (!dateFrom || !dateTo) return;
-    if (dateFrom.slice(0, 4) !== dateTo.slice(0, 4)) return;
+    const year = parseInt(dateFrom.slice(0, 4), 10);
+    // Every active filter (a year range too) must fit that one year, otherwise
+    // the volume would send the user straight back here (dateFilterExceedsVolume).
+    if (!dateFiltersWithinYears(params, year, year)) return;
     if (this.availableYears.length !== 1) return;
 
     const pid = this.availableYears[0].pid;
-    if (pid && pid !== this.uuid) {
-      this.router.navigate([APP_ROUTES_ENUM.PERIODICAL_VIEW, pid], { queryParamsHandling: 'preserve' });
+    if (pid && pid !== this.uuid && this.leftVolumeForFilter !== this.volumeFilterKey(pid)) {
+      this.router.navigate([APP_ROUTES_ENUM.PERIODICAL_VIEW, pid], { queryParamsHandling: 'preserve', replaceUrl: true });
     }
+  }
+
+  private volumeFilterKey(pid: string | null): string {
+    const { dateFrom, dateTo } = normalizeDateRangeParams(this.route.snapshot.queryParams);
+    return `${pid}|${dateFrom}|${dateTo}`;
   }
 
   setView(view: string): void {

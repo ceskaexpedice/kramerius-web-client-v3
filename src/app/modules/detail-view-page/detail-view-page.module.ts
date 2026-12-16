@@ -38,6 +38,7 @@ import { TtsPlaybackBarComponent } from '../../shared/components/tts-playback-ba
 import { DetailArticlesListComponent } from './components/detail-articles-list/detail-articles-list.component';
 import { DetailPartsListComponent } from './components/detail-parts-list/detail-parts-list.component';
 import {DocumentAccessDenied} from './components/access-denied/document-access-denied/document-access-denied';
+import {DocumentSourceUnavailable} from './components/access-denied/document-source-unavailable/document-source-unavailable';
 import { LicenseBarComponent } from './components/license-bar/license-bar.component';
 import { MatDialogModule } from '@angular/material/dialog';
 import { RestrictedPagesInfoDialogComponent } from '../../shared/dialogs/restricted-pages-info-dialog/restricted-pages-info-dialog.component';
@@ -110,6 +111,7 @@ const routes: Routes = [
 		DetailArticlesListComponent,
 		DetailPartsListComponent,
 		DocumentAccessDenied,
+		DocumentSourceUnavailable,
 		DatePipe,
 		LicenseBarComponent,
 		MatDialogModule,

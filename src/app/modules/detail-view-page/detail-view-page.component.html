@@ -77,7 +77,8 @@
       </ng-container>
 
       <!-- Document Sidebar for non-PDF/non-EPUB documents or articles -->
-      <ng-container *ngIf="((!document.pdf && !detailViewService.isEpub && !document.epub) || document.model === DocumentTypeEnum.article) && document.model !== DocumentTypeEnum.soundrecording">
+      <!-- No pages to list or search while every library of the document is switched off. -->
+      <ng-container *ngIf="((!document.pdf && !detailViewService.isEpub && !document.epub) || document.model === DocumentTypeEnum.article) && document.model !== DocumentTypeEnum.soundrecording && !document.unavailableCdkSources?.length">
         @let hasArticles = detailViewService.hasArticles$ | async;
         @let hasPages = detailViewService.pagesOnly && detailViewService.pagesOnly.length > 0;
         @let hasParts = detailViewService.hasConvoluteParts();
@@ -238,7 +239,12 @@
 
           <!-- Show access denied after access check completes and fails -->
           @let keepViewer = checkState === 'LOADING' && viewerAccessGrantedFor() === document.uuid;
-          @if (checkState === 'LOADED' && isAccessDenied(document)) {
+          @if (document.unavailableCdkSources?.length) {
+            <!-- Every library holding the document is switched off (outage): it
+                 cannot be read now, which is not the same as being locked. -->
+            <app-document-source-unavailable [sources]="document.unavailableCdkSources">
+            </app-document-source-unavailable>
+          } @else if (checkState === 'LOADED' && isAccessDenied(document)) {
             <app-document-access-denied [metadata]="document">
             </app-document-access-denied>
           } @else if (checkState === 'INITIAL' || (checkState === 'LOADING' && !keepViewer)) {

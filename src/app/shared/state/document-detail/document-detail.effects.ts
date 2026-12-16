@@ -18,7 +18,7 @@ import { loadPagesWithSourceFallback, pickCdkCollection } from '../../utils/cdk-
 import { LibraryContextService } from '../../services/library-context.service';
 import { UserService } from '../../services/user.service';
 import { CdkSourceService } from '../../services/cdk-source.service';
-import { enabledCdkCollections } from '../../utils/cdk-source-status';
+import { enabledCdkCollections, unavailableCdkSources } from '../../utils/cdk-source-status';
 
 /**
  * Whether a document's supplements are read inline after its own pages (#222).
@@ -115,6 +115,13 @@ export class DocumentDetailEffects {
         const isInConvolute = detailItem?.['root.model'] === DocumentTypeEnum.convolute
           && detailItem?.model !== DocumentTypeEnum.convolute
           && hasDistinctRoot;
+        // Every library of the document is switched off (outage): there is no
+        // source to read its pages or MODS from, and asking the aggregator anyway
+        // only brings back 503s that the reader would show as locked pages. Load
+        // the Solr record alone; the reader says the document is unavailable.
+        if (unavailableCdkSources(detailItem?.['cdk.collection']).length) {
+          return of({ detailItem, children: [] as any[], currentMods: null, rootMods: null });
+        }
         return forkJoin({
           detailItem: of(detailItem),
           children: loadPagesWithSourceFallback(

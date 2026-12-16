@@ -1,0 +1,22 @@
+<section class="source-unavailable" role="status" aria-labelledby="source-unavailable-title">
+  <div class="source-unavailable__card">
+    <div class="source-unavailable__icon" aria-hidden="true">
+      <i class="icon-cloud-cross"></i>
+    </div>
+
+    <h1 id="source-unavailable-title" class="source-unavailable__title">
+      {{ 'cdk.document-unavailable.title' | translate }}
+    </h1>
+
+    <p class="source-unavailable__text">
+      {{ (sources().length > 1
+        ? 'cdk.document-unavailable.description-plural'
+        : 'cdk.document-unavailable.description') | translate: { source: sourceLabel() } }}
+    </p>
+
+    <button type="button" class="button primary" (click)="retry()">
+      <i class="icon-refresh" aria-hidden="true"></i>
+      {{ 'cdk.document-unavailable.retry' | translate }}
+    </button>
+  </div>
+</section>

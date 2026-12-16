@@ -25,6 +25,34 @@ export function normalizeDateRangeParams(params: Params): { dateFrom: string | n
 }
 
 /**
+ * True when every active date filter in the params (dateFrom/dateTo and
+ * yearFrom/yearTo) lies entirely within the years [startYear, endYear].
+ * An active filter with a missing bound is open-ended and never fits; a
+ * malformed value never fits either. No date filter at all -> true.
+ *
+ * Used to decide whether a filter can be shown inside a single volume, or
+ * whether it reaches beyond it and belongs on the periodical's years level.
+ */
+export function dateFiltersWithinYears(params: Params, startYear: number, endYear: number): boolean {
+  const fits = (from: number, to: number) =>
+    Number.isFinite(from) && Number.isFinite(to) && Math.min(from, to) >= startYear && Math.max(from, to) <= endYear;
+
+  const { dateFrom, dateTo } = normalizeDateRangeParams(params);
+  if (dateFrom || dateTo) {
+    if (!dateFrom || !dateTo) return false;
+    if (!fits(parseInt(dateFrom.slice(0, 4), 10), parseInt(dateTo.slice(0, 4), 10))) return false;
+  }
+
+  const yearFrom = params['yearFrom'];
+  const yearTo = params['yearTo'];
+  if (yearFrom || yearTo) {
+    if (!yearFrom || !yearTo) return false;
+    if (!fits(parseInt(yearFrom, 10), parseInt(yearTo, 10))) return false;
+  }
+  return true;
+}
+
+/**
  * Interval-overlap date filter: matches documents whose own date range
  * [date.min, date.max] intersects [dateFrom, dateTo]. Unlike a start-date
  * filter this also matches documents spanning the interval — e.g. a yearly

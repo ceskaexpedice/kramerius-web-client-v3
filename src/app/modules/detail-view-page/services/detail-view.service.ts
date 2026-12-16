@@ -553,6 +553,12 @@ export class DetailViewService {
   updateDocumentAccessDenied(): void {
     const doc = this.documentSignal();
     if (!doc) return;
+    // A document whose every library is switched off is unavailable, not locked:
+    // no lock icons and no "why are some pages locked" dialog.
+    if (doc.unavailableCdkSources?.length) {
+      this._isDocumentAccessDenied.set(false);
+      return;
+    }
     const licences = doc.licences ?? [];
     const isPublic = this.recordHandlerService.isRecordPublic(licences);
     const userHasAccess = this.userService.hasAnyLicense(licences);

@@ -3,7 +3,7 @@ import { Article } from './article.model';
 import { PeriodicalItem } from './periodicalItem.model';
 import { InternalPart } from './internal_part.model';
 import { selectPrimaryLicense } from '../../core/solr/solr-misc';
-import { enabledCdkCollections } from '../utils/cdk-source-status';
+import { enabledCdkCollections, unavailableCdkSources } from '../utils/cdk-source-status';
 
 export class Metadata {
   public context: any = {};
@@ -42,6 +42,9 @@ export class Metadata {
   // CDK aggregator: libraries that digitised this item and the leader / licenses.
   // Only populated when the running instance is CDK (aggregator).
   public cdkCollections: string[] = [];
+  // Set when every library of the document is switched off (outage): the
+  // document cannot be read from anywhere right now, it is not locked.
+  public unavailableCdkSources: string[] = [];
   public cdkLeader: string = '';
   public cdkLicenses: string[] = [];
 
@@ -296,6 +299,7 @@ export function fromSolrToMetadata(doc: any, currentLang: string = 'cs'): Metada
   // Switched-off member libraries (outages) are left out entirely: not offered
   // in the source selector and never picked as the document's source.
   metadata.cdkCollections = enabledCdkCollections(doc['cdk.collection']);
+  metadata.unavailableCdkSources = unavailableCdkSources(doc['cdk.collection']);
   metadata.cdkLeader = doc['cdk.leader'] ?? '';
   metadata.cdkLicenses = doc['cdk.licenses'] ?? [];
 
