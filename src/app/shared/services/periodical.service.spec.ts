@@ -141,3 +141,119 @@ describe('PeriodicalService.dispatchPeriodicalSearch paging', () => {
     expect(searchAction(dispatched).page).toBe(60);
   });
 });
+
+/**
+ * #50: a volume is left for the years level when a date/year filter reaches
+ * beyond it, and the years level opens a single matching volume without
+ * leaving itself in the history (Back used to bounce into the volume again).
+ */
+describe('PeriodicalService volume <-> years-level redirects (#50)', () => {
+  function makeRedirectService(opts: {
+    uuid: string;
+    queryParams: Record<string, string>;
+    metadata: Record<string, any>;
+    availableYears?: { year: string; pid: string }[];
+  }) {
+    const service = Object.create(PeriodicalService.prototype) as any;
+    const navigations: { commands: any[]; extras: any }[] = [];
+    service.uuid = opts.uuid;
+    service.viewMode = signal<ViewMode>(ViewMode.Timeline);
+    service.route = { snapshot: { queryParams: opts.queryParams } };
+    service.metadataSignal = signal(opts.metadata);
+    service.availableYears = opts.availableYears ?? [];
+    service.router = { navigate: (commands: any[], extras: any) => { navigations.push({ commands, extras }); return Promise.resolve(true); } };
+    Object.defineProperty(service, 'hasSubmittedQuery', { value: () => false, configurable: true });
+    service.setSelectedYear = () => {};
+    service.setView = () => {};
+    service.loadViewModeFromLocalStorage = () => 'timeline';
+    return { service, navigations };
+  }
+
+  const volume1897 = { uuid: 'uuid:vol1897', model: 'periodicalvolume', rootPid: 'uuid:root', dateRangeStartYear: 1897, dateRangeEndYear: 1897 };
+
+  it('leaves the volume (replacing the URL) for a date range reaching into the next year', () => {
+    const { service, navigations } = makeRedirectService({
+      uuid: 'uuid:vol1897',
+      queryParams: { dateFrom: '1897-12-01', dateTo: '1898-12-31' },
+      metadata: volume1897,
+    });
+
+    service.handleDocument({ model: 'periodicalvolume', 'date.str': '1897' });
+
+    expect(navigations.length).toBe(1);
+    expect(navigations[0].commands[1]).toBe('uuid:root');
+    expect(navigations[0].extras).toEqual(jasmine.objectContaining({ queryParamsHandling: 'preserve', replaceUrl: true }));
+  });
+
+  it('leaves the volume for a year range reaching past it', () => {
+    const { service, navigations } = makeRedirectService({
+      uuid: 'uuid:vol1897',
+      queryParams: { yearFrom: '1897', yearTo: '1898' },
+      metadata: volume1897,
+    });
+
+    service.handleDocument({ model: 'periodicalvolume', 'date.str': '1897' });
+
+    expect(navigations.length).toBe(1);
+    expect(navigations[0].commands[1]).toBe('uuid:root');
+  });
+
+  it('stays in the volume for a date range inside it', () => {
+    const { service, navigations } = makeRedirectService({
+      uuid: 'uuid:vol1897',
+      queryParams: { dateFrom: '1897-12-01', dateTo: '1897-12-31' },
+      metadata: volume1897,
+    });
+
+    service.handleDocument({ model: 'periodicalvolume', 'date.str': '1897' });
+
+    expect(navigations.length).toBe(0);
+    expect(service.viewMode()).toBe(ViewMode.Calendar);
+  });
+
+  it('opens the single matching volume replacing the years-level URL', () => {
+    const { service, navigations } = makeRedirectService({
+      uuid: 'uuid:root',
+      queryParams: { dateFrom: '1897-12-01', dateTo: '1897-12-31' },
+      metadata: { uuid: 'uuid:root', model: 'periodical' },
+      availableYears: [{ year: '1897', pid: 'uuid:vol1897' }],
+    });
+
+    service.maybeAutoOpenSingleYear();
+
+    expect(navigations.length).toBe(1);
+    expect(navigations[0].commands[1]).toBe('uuid:vol1897');
+    expect(navigations[0].extras).toEqual(jasmine.objectContaining({ replaceUrl: true }));
+  });
+
+  it('does not open a volume when a year range reaches beyond that year', () => {
+    const { service, navigations } = makeRedirectService({
+      uuid: 'uuid:root',
+      queryParams: { dateFrom: '1897-12-01', dateTo: '1897-12-31', yearFrom: '1890', yearTo: '1900' },
+      metadata: { uuid: 'uuid:root', model: 'periodical' },
+      availableYears: [{ year: '1897', pid: 'uuid:vol1897' }],
+    });
+
+    service.maybeAutoOpenSingleYear();
+
+    expect(navigations.length).toBe(0);
+  });
+
+  it('does not re-enter a volume just left for the same filter (no title <-> volume bounce)', () => {
+    const params = { dateFrom: '1898-03-01', dateTo: '1898-03-31' };
+    // Volume metadata disagreeing with the years list: it claims 1897 only.
+    const vol = makeRedirectService({ uuid: 'uuid:vol1897', queryParams: params, metadata: volume1897 });
+    vol.service.handleDocument({ model: 'periodicalvolume', 'date.str': '1897' });
+    expect(vol.navigations.length).toBe(1);
+
+    // Same (shared) service instance moves on to the years level.
+    const service = vol.service;
+    service.uuid = 'uuid:root';
+    service.metadataSignal.set({ uuid: 'uuid:root', model: 'periodical' });
+    service.availableYears = [{ year: '1898', pid: 'uuid:vol1897' }];
+
+    service.maybeAutoOpenSingleYear();
+
+    expect(vol.navigations.length).toBe(1);
+  });
+});

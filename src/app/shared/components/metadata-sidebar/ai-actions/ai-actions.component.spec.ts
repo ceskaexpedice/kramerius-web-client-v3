@@ -93,3 +93,50 @@ describe('AiActionsComponent OCR availability', () => {
     expect(setup({ alto: true, text: true }, false, 'LOADING').disabledNoteKey).toBeNull();
   });
 });
+
+/** #161: on a phone the bottom panel with the actions covered their output. */
+describe('AiActionsComponent actionStarted', () => {
+  function setup(reading = false) {
+    const tts = { isReading: () => reading, startReading: jasmine.createSpy('startReading'), stop: jasmine.createSpy('stop') };
+    const panel = { showTranslation: jasmine.createSpy('showTranslation'), showSummary: jasmine.createSpy('showSummary') };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: TtsService, useValue: tts },
+        { provide: AiPanelService, useValue: panel },
+        { provide: DetailViewService, useValue: { document: { licences: [], uuid: 'doc' }, currentPagePid: 'page-1', isActionAllowed: () => true } },
+        { provide: UserService, useValue: { isLoggedIn: true } },
+        { provide: SettingsService, useValue: {} },
+        { provide: AuthService, useValue: { startLogin: () => {} } },
+        { provide: IIIFViewerService, useValue: { getSelectedRegion: () => null } },
+        { provide: DocumentInfoService, useValue: { hasAlto: () => true, hasOcrText: () => true, state: () => 'LOADED', canAccessDocument: () => true } },
+      ],
+    });
+    const c = TestBed.runInInjectionContext(() => new AiActionsComponent());
+    const started = jasmine.createSpy('actionStarted');
+    c.actionStarted.subscribe(started);
+    return { c, started, tts, panel };
+  }
+
+  it('fires when reading, translation or summary starts', () => {
+    const { c, started, tts, panel } = setup();
+
+    c.onRead();
+    c.onTranslate();
+    c.onSummarize();
+
+    expect(tts.startReading).toHaveBeenCalled();
+    expect(panel.showTranslation).toHaveBeenCalled();
+    expect(panel.showSummary).toHaveBeenCalled();
+    expect(started).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not fire when the tap stops the reading', () => {
+    const { c, started, tts } = setup(true);
+
+    c.onRead();
+
+    expect(tts.stop).toHaveBeenCalled();
+    expect(started).not.toHaveBeenCalled();
+  });
+});

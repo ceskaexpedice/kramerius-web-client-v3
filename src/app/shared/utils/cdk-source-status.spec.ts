@@ -1,4 +1,4 @@
-import { enabledCdkCollections, isCdkSourceDisabled, setDisabledCdkSources } from './cdk-source-status';
+import { enabledCdkCollections, isCdkSourceDisabled, setDisabledCdkSources, unavailableCdkSources } from './cdk-source-status';
 import { pickCdkCollection } from './cdk-collection';
 
 describe('CDK source status (switched-off member libraries)', () => {
@@ -34,5 +34,24 @@ describe('CDK source status (switched-off member libraries)', () => {
   it('picks nothing when the work is only in switched-off libraries', () => {
     setDisabledCdkSources(new Set(['nkp']));
     expect(pickCdkCollection(null, 'nkp', enabledCdkCollections(['nkp']))).toBeNull();
+  });
+
+  it('reports the libraries of a work that is only in switched-off libraries', () => {
+    setDisabledCdkSources(new Set(['svkhk', 'nkp']));
+    expect(unavailableCdkSources(['svkhk'])).toEqual(['svkhk']);
+    expect(unavailableCdkSources(['svkhk', 'nkp', 'svkhk'])).toEqual(['svkhk', 'nkp']);
+  });
+
+  it('reports nothing while the work can still be read from another library', () => {
+    setDisabledCdkSources(new Set(['svkhk']));
+    expect(unavailableCdkSources(['svkhk', 'mzk'])).toEqual([]);
+  });
+
+  it('reports nothing for a work that lists no library or when none is switched off', () => {
+    setDisabledCdkSources(new Set(['svkhk']));
+    expect(unavailableCdkSources([])).toEqual([]);
+    expect(unavailableCdkSources(undefined)).toEqual([]);
+    setDisabledCdkSources(new Set());
+    expect(unavailableCdkSources(['svkhk'])).toEqual([]);
   });
 });

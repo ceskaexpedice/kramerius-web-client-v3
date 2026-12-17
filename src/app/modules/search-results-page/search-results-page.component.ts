@@ -221,31 +221,41 @@ export class SearchResultsPageComponent implements OnInit, OnDestroy {
     this.view.set(view);
     const currentParams = this.route.snapshot.queryParams;
 
-    if (view === AppResultsViewType.map) {
-      // Map tab: set tab=map; always reset to score sort; remove viewType; coords written by MapBrowseComponent.
-      // Sort goes into this same navigation — a separate changeSortBy() navigation would be
-      // cancelled by this one and the sort from the All tab would stay in the URL (#211).
-      const sortBy = SolrSortFields.relevance;
-      const sortDirection = SolrSortDirections.desc;
+    const wasMapMode = isMapTab(currentParams);
+    // Each tab keeps its own sort (#211): remember the one of the tab being
+    // left and restore the one of the tab being entered (or its default). It
+    // goes into the tab's own navigation below — a separate changeSortBy()
+    // navigation would be cancelled by it and the old sort would stay in the URL.
+    const leaving = wasMapMode ? 'map' : 'all';
+    const entering = view === AppResultsViewType.map ? 'map' : 'all';
+    let sortParams = {};
+    if (leaving !== entering) {
+      this.searchService.rememberTabSort(leaving);
+      const { sortBy, sortDirection } = this.searchService.sortForTab(entering, currentParams['query'] ?? '');
       this.searchService.setSort(sortBy, sortDirection);
+      sortParams = { sortBy, sortDirection };
+    }
+
+    if (view === AppResultsViewType.map) {
+      // Map tab: set tab=map; remove viewType; coords written by MapBrowseComponent.
       // The map tab has no "where to search" toggle, so a choice like "Samostatné
       // strany" would linger as a hidden page filter. Drop it in the same navigation.
       const customSearch = this.customSearchService.dropFacetFilters(customDefinedFacetsEnum.whereToSearchModel);
       this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: { tab: 'map', viewType: null, sortBy, sortDirection, ...(customSearch !== undefined ? { customSearch } : {}) },
+        queryParams: { tab: 'map', viewType: null, ...sortParams, ...(customSearch !== undefined ? { customSearch } : {}) },
         queryParamsHandling: 'merge',
         replaceUrl: true
       });
     } else {
-      const wasMapMode = isMapTab(currentParams);
       // All tab: clear tab + map coords so the URL no longer encodes map state
       this.router.navigate([], {
         relativeTo: this.route,
         queryParams: {
           tab: null,
           north: null, south: null, east: null, west: null,
-          viewType: view
+          viewType: view,
+          ...sortParams
         },
         queryParamsHandling: 'merge',
         replaceUrl: true

@@ -326,6 +326,8 @@ export interface HomepageSectionConfig {
   categories?: HomepageLinkItem[];
   showCount?: boolean;
   tags?: SuggestedSearchTagItem[];
+  /** HTML anchor of the section: `/#<anchor>` scrolls to it, so a curated list can be linked. */
+  anchor?: string;
 }
 
 // Footer configuration — localized HTML, one URL per language.

@@ -31,6 +31,9 @@ import { CdkVirtualScrollViewport, ScrollingModule } from '@angular/cdk/scrollin
 export class SelectComponent<T = any> implements AfterViewInit, OnDestroy, OnChanges {
   private searchBuffer = '';
   private searchTimeout?: any;
+  // Watches <body> to re-place the dropdown; disconnected on destroy, otherwise
+  // every select ever shown keeps running checkPosition() after leaving its page.
+  private bodyResizeObserver: ResizeObserver | null = null;
 
   @Input() class = '';
   /** Accessible name of what the select controls (e.g. "Sort by"); the current value is appended. */
@@ -164,12 +167,15 @@ export class SelectComponent<T = any> implements AfterViewInit, OnDestroy, OnCha
   }
 
   ngAfterViewInit() {
-    new ResizeObserver(() => this.checkPosition()).observe(document.body);
+    this.bodyResizeObserver = new ResizeObserver(() => this.checkPosition());
+    this.bodyResizeObserver.observe(document.body);
     document.addEventListener('click', this.onClickOutside);
     this.updateFilteredOptions();
   }
 
   ngOnDestroy() {
+    this.bodyResizeObserver?.disconnect();
+    this.bodyResizeObserver = null;
     document.removeEventListener('click', this.onClickOutside);
   }
 

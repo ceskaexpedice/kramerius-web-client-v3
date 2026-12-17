@@ -34,12 +34,6 @@
   justify-content: center;
   width: 16px;
   height: 16px;
-
-  img {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
 }
 
 .arrow {
@@ -75,7 +69,11 @@
   border: 1px solid var(--color-primary);
   border-radius: var(--spacing-x2);
   box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  // Slide with `top`, not `transform`: a transform transition leaves the
+  // dropdown on its own compositor layer, and under the 0.9 UI zoom that layer
+  // sits at a fractional pixel offset, so everything in it (the 14px flags most
+  // visibly) was resampled: blurry, half-pixel smeared edges and stripes.
+  transition: opacity 0.2s ease, top 0.2s ease;
   z-index: $lang-picker-dropdown;
   overflow: clip;
 }
@@ -83,7 +81,7 @@
 .available-languages--hidden {
   opacity: 0;
   visibility: hidden;
-  transform: translateY(-5px);
+  top: calc(100% + var(--spacing-x1) - 5px);
 }
 
 .languages-list {
@@ -123,13 +121,6 @@
     display: flex;
     align-items: center;
     justify-content: center;
-
-    img {
-      width: 16px;
-      height: 16px;
-      display: block;
-      box-sizing: border-box;
-    }
   }
 
   &__name {

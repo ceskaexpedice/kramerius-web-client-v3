@@ -1,4 +1,4 @@
-import { buildDateOverlapQuery, normalizeDateRangeParams } from './date-range-query';
+import { buildDateOverlapQuery, dateFiltersWithinYears, normalizeDateRangeParams } from './date-range-query';
 
 describe('normalizeDateRangeParams', () => {
   it('returns both bounds unchanged for a valid interval', () => {
@@ -77,5 +77,47 @@ describe('buildDateOverlapQuery', () => {
       expect(monthQuery(2024, 2, 29))
         .toBe('(date.min:[* TO 2024-02-29T23:59:59Z] AND date.max:[2024-02-01T00:00:00Z TO *])');
     });
+  });
+});
+
+describe('dateFiltersWithinYears (#50)', () => {
+  it('is true without any date filter', () => {
+    expect(dateFiltersWithinYears({ page: '1' }, 1897, 1897)).toBeTrue();
+  });
+
+  it('is true for a date range inside the years', () => {
+    expect(dateFiltersWithinYears({ dateFrom: '1897-12-01', dateTo: '1897-12-31' }, 1897, 1897)).toBeTrue();
+  });
+
+  it('is false for a date range reaching past the years', () => {
+    expect(dateFiltersWithinYears({ dateFrom: '1897-12-01', dateTo: '1898-12-31' }, 1897, 1897)).toBeFalse();
+  });
+
+  it('is false for a date range wholly outside the years', () => {
+    expect(dateFiltersWithinYears({ dateFrom: '1902-03-02', dateTo: '1902-03-02' }, 1901, 1901)).toBeFalse();
+  });
+
+  it('reads an inverted date range as its normalized interval', () => {
+    expect(dateFiltersWithinYears({ dateFrom: '1898-02-03', dateTo: '1897-02-03' }, 1897, 1898)).toBeTrue();
+  });
+
+  it('treats an open-ended date range as not fitting', () => {
+    expect(dateFiltersWithinYears({ dateFrom: '1897-12-01' }, 1897, 1897)).toBeFalse();
+  });
+
+  it('checks a year range too', () => {
+    expect(dateFiltersWithinYears({ yearFrom: '1897', yearTo: '1897' }, 1897, 1897)).toBeTrue();
+    expect(dateFiltersWithinYears({ yearFrom: '1897', yearTo: '1898' }, 1897, 1897)).toBeFalse();
+    expect(dateFiltersWithinYears({ yearFrom: '1897' }, 1897, 1897)).toBeFalse();
+  });
+
+  it('needs both filters to fit when both are set', () => {
+    expect(dateFiltersWithinYears(
+      { dateFrom: '1897-12-01', dateTo: '1897-12-31', yearFrom: '1890', yearTo: '1900' }, 1897, 1897,
+    )).toBeFalse();
+  });
+
+  it('treats a malformed value as not fitting', () => {
+    expect(dateFiltersWithinYears({ yearFrom: 'abc', yearTo: '1897' }, 1897, 1897)).toBeFalse();
   });
 });

@@ -388,3 +388,57 @@ describe('SolrService page text guard', () => {
     expect(build('hájek', true, true)).not.toContain('filter(');
   });
 });
+
+describe('SolrService.expandSupplementPages (#222)', () => {
+  let service: SolrService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    service = TestBed.inject(SolrService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  const childrenClause = (parentPid: string) => `own_parent.pid:${parentPid.replace(/:/g, '\\:')}`;
+  const page = (pid: string, parent: string) => ({ pid, model: 'page', 'own_parent.pid': parent });
+  const monograph = { pid: 'uuid:mono', model: 'monograph', 'title.search': 'Pražská otázka nádražní' };
+
+  it('reads the supplement\'s pages straight after the monograph\'s own pages', () => {
+    let result: any[] | undefined;
+    service.expandSupplementPages([
+      page('uuid:p1', 'uuid:mono'),
+      page('uuid:p2', 'uuid:mono'),
+      { pid: 'uuid:supp', model: 'supplement', 'title.search': 'Příloha' },
+    ], monograph).subscribe(pages => (result = pages));
+
+    httpMock.expectOne(r => r.params.get('q')?.includes(childrenClause('uuid:supp')) ?? false)
+      .flush({ response: { docs: [page('uuid:s1', 'uuid:supp'), page('uuid:s2', 'uuid:supp')] } });
+
+    expect(result?.map(p => p.pid)).toEqual(['uuid:p1', 'uuid:p2', 'uuid:s1', 'uuid:s2']);
+    // Stamped with their work, so the "parts" tab lists the monograph and the supplement.
+    expect(result?.map(p => p['convolute.part.pid'])).toEqual(['uuid:mono', 'uuid:mono', 'uuid:supp', 'uuid:supp']);
+    expect(result?.[2]['convolute.part.title']).toBe('Příloha');
+  });
+
+  it('keeps the monograph\'s pages when the supplement fails to load', () => {
+    let result: any[] | undefined;
+    service.expandSupplementPages([
+      page('uuid:p1', 'uuid:mono'),
+      { pid: 'uuid:supp', model: 'supplement' },
+    ], monograph).subscribe(pages => (result = pages));
+
+    httpMock.expectOne(r => r.params.get('q')?.includes(childrenClause('uuid:supp')) ?? false)
+      .flush('boom', { status: 500, statusText: 'Server Error' });
+
+    expect(result?.map(p => p.pid)).toEqual(['uuid:p1']);
+  });
+
+  it('returns the children untouched, without requests or stamps, when there is no supplement', () => {
+    const children = [page('uuid:p1', 'uuid:mono')];
+    let result: any[] | undefined;
+    service.expandSupplementPages(children, monograph).subscribe(pages => (result = pages));
+    expect(result).toBe(children);
+  });
+});

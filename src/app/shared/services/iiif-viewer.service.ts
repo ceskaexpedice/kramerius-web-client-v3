@@ -701,6 +701,18 @@ export class IIIFViewerService {
     this.exitSelectionMode();
   }
 
+  /**
+   * Called by the viewer component when it is destroyed. Leaving the document
+   * (e.g. to search or home) used to keep selection mode and its document-level
+   * Esc listener alive until the next document opened. Only acts if `viewer` is
+   * still the current one, so a late destroy of a replaced viewer can't cancel a
+   * selection already running on its successor.
+   */
+  releaseViewer(viewer: OpenSeadragon.Viewer | null): void {
+    if (!viewer || viewer !== this.viewer) return;
+    this.cancelSelectionOnPageChange();
+  }
+
   private exitSelectionMode(): void {
     if (!this.isSelectionMode) return;
     this.isSelectionMode = false;

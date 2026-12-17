@@ -1,4 +1,4 @@
-<div class="ai-content-toolbar">
+<div class="ai-content-toolbar" [class.compact]="compact()">
   <div class="ai-content-toolbar__left">
     @if (!(aiPanelService.showOriginal() && aiPanelService.contentType() === 'translation')) {
       <span class="ai-content-toolbar__title">{{ headerKey | translate }}</span>
@@ -20,6 +20,7 @@
   </div>
 
   <div class="ai-content-toolbar__right">
+    <!-- Same switch on every width: an on/off view setting reads best as a toggle. -->
     <mat-slide-toggle
       [hideIcon]="true"
       [class]="'size-sm'"
@@ -28,7 +29,40 @@
       {{ 'ai.original' | translate }}
     </mat-slide-toggle>
 
-    <button class="button square-button tertiary outlined" (click)="increaseFontSize()"
+    @if (compact()) {
+      <div class="ai-content-toolbar__more" appClickOutside (clickOutside)="moreOpen.set(false)">
+        <button type="button" class="button square-button tertiary outlined more-button"
+          [class.active]="moreOpen()"
+          [attr.aria-label]="'more-actions--arialabel' | translate"
+          [attr.aria-expanded]="moreOpen()"
+          aria-haspopup="true"
+          [appCdkTooltip]="'more-actions--arialabel' | translate" tooltipPosition="bottom"
+          (click)="moreOpen.set(!moreOpen())">
+          <i class="icon-more-vertical" aria-hidden="true"></i>
+        </button>
+        @if (moreOpen()) {
+          <div class="ai-content-toolbar__popover" role="group" [attr.aria-label]="'more-actions--arialabel' | translate">
+            <ng-container *ngTemplateOutlet="viewActions"></ng-container>
+          </div>
+        }
+      </div>
+    } @else {
+      <ng-container *ngTemplateOutlet="viewActions"></ng-container>
+    }
+
+    @let closeLabel = (isFullscreen ? 'ai.exit-fullscreen' : 'ai.close-panel') | translate;
+    <button class="button square-button close-button tertiary transparent" (click)="onClose()"
+            [attr.aria-label]="closeLabel"
+            [appCdkTooltip]="closeLabel" tooltipPosition="bottom"
+            [title]="closeLabel">
+      <i class="icon-close" aria-hidden="true"></i>
+    </button>
+
+  </div>
+</div>
+
+<ng-template #viewActions>
+  <button class="button square-button tertiary outlined" (click)="increaseFontSize()"
       [attr.aria-label]="'increase-font-size--arialabel' | translate"
       [appCdkTooltip]="'increase-font-size--arialabel' | translate" tooltipPosition="bottom"
       [title]="'increase-font-size--arialabel' | translate">
@@ -42,7 +76,7 @@
       <i class="icon-search-zoom-out-2" aria-hidden="true"></i>
     </button>
 
-    <button class="button square-button tertiary outlined" (click)="fullscreenToggle.emit()"
+    <button class="button square-button tertiary outlined" (click)="onFullscreen()"
       [attr.aria-label]="'ai.fullscreen' | translate"
       [appCdkTooltip]="'ai.fullscreen' | translate" tooltipPosition="bottom"
       [title]="'ai.fullscreen' | translate">
@@ -57,31 +91,4 @@
         <i class="icon-copy" aria-hidden="true"></i>
       </button>
     }
-
-    @if (ttsService.isReading()) {
-      @let ttsPlayPauseLabel = (ttsService.playbackBlocked() ? 'ai.tts-blocked'
-                                : ttsService.isPaused() ? 'ai.tts-resume' : 'ai.tts-pause') | translate;
-      <button class="button square-button primary" (click)="onTtsPlayPause()"
-              [attr.aria-label]="ttsPlayPauseLabel"
-              [appCdkTooltip]="ttsPlayPauseLabel" tooltipPosition="bottom"
-              [title]="ttsPlayPauseLabel">
-        <i class="icon" [class.icon-pause]="!ttsService.isPaused()" [class.icon-play]="ttsService.isPaused()" aria-hidden="true"></i>
-      </button>
-      <button class="button square-button primary" (click)="onTtsStop()"
-              [attr.aria-label]="'ai.tts-stop' | translate"
-              [appCdkTooltip]="'ai.tts-stop' | translate" tooltipPosition="bottom"
-              [title]="'ai.tts-stop' | translate">
-        <i class="icon icon-stop" aria-hidden="true"></i>
-      </button>
-    }
-
-    @let closeLabel = (isFullscreen ? 'ai.exit-fullscreen' : 'ai.close-panel') | translate;
-    <button class="button square-button close-button tertiary transparent" (click)="onClose()"
-            [attr.aria-label]="closeLabel"
-            [appCdkTooltip]="closeLabel" tooltipPosition="bottom"
-            [title]="closeLabel">
-      <i class="icon-close" aria-hidden="true"></i>
-    </button>
-
-  </div>
-</div>
+</ng-template>

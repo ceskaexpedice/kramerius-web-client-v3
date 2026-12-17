@@ -21,6 +21,7 @@ import {MusicTrackListComponent} from "./components/music-track-list/music-track
 import {PlaylistToggleComponent} from "./components/playlist-toggle/playlist-toggle.component";
 import {TranslatePipe} from '@ngx-translate/core';
 import {ViewerControls} from '../../shared/components/viewer-controls/viewer-controls';
+import {TtsPlaybackBarComponent} from '../../shared/components/tts-playback-bar/tts-playback-bar.component';
 import {ImageViewer} from '../../shared/components/image-viewer/image-viewer';
 import {IIIFViewer} from "../../shared/components/iiif-viewer/iiif-viewer";
 import {FavoritesPopupComponent} from '../../shared/components/favorites-popup/favorites-popup.component';
@@ -73,6 +74,7 @@ const routes: Routes = [
         PlaylistToggleComponent,
         TranslatePipe,
         ViewerControls,
+        TtsPlaybackBarComponent,
         ImageViewer,
         IIIFViewer,
         FavoritesPopupComponent,

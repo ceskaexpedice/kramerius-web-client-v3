@@ -145,11 +145,14 @@
         position: absolute;
         top: 0px;
         right: -2px;
-        width: var(--spacing-x1);
-        height: var(--spacing-x1);
+        // Whole screen px: under the 0.9 UI zoom the 4px dot + 1px ring was
+        // 5.4px and rendered as a lopsided 3×4 blob. Round the zoomed sizes,
+        // then undo the zoom.
+        width: calc(round(var(--spacing-x1) * var(--ui-zoom, 1), 1px) / var(--ui-zoom, 1));
+        height: calc(round(var(--spacing-x1) * var(--ui-zoom, 1), 1px) / var(--ui-zoom, 1));
         border-radius: 50%;
         background-color: var(--icon-error);
-        border: 1px solid var(--color-bg-base);
+        border: calc(1px / var(--ui-zoom, 1)) solid var(--color-bg-base);
         box-sizing: content-box;
       }
     }

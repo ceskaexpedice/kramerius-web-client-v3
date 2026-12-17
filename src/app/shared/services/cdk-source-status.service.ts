@@ -72,6 +72,17 @@ export class CdkSourceStatusService {
     this.publish();
   }
 
+  /**
+   * Forgets libraries learnt from a 503, so a retry asks for them again. A
+   * library that `sources` still reports as off stays off.
+   */
+  forgetSeen(codes: string[]): void {
+    const seen = { ...this.readSeen(), ...this.seen };
+    for (const code of codes) delete seen[code];
+    this.seen = seen;
+    this.writeSeen(seen);
+  }
+
   private publish(): void {
     const now = Date.now();
     const seen = Object.keys(this.seen).filter(code => now - this.seen[code] < SEEN_DISABLED_TTL);

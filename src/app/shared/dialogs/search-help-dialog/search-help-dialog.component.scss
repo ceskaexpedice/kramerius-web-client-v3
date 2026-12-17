@@ -1,0 +1,43 @@
+::ng-deep {
+  .search-help-dialog-container {
+    width: 80vw;
+    max-width: 800px;
+
+    .content {
+      margin: 0;
+      padding: 0 var(--spacing-x6) var(--spacing-x6) var(--spacing-x6);
+      font-size: var(--font-size-base);
+      line-height: var(--line-height-1);
+    }
+
+    .search-help-row {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: var(--spacing-x3);
+      align-items: baseline;
+      padding: var(--spacing-x2) 0;
+
+      dt {
+        font-weight: 700;
+        text-align: right;
+        white-space: nowrap;
+      }
+
+      dd {
+        margin: 0;
+      }
+    }
+
+    .search-help-desc {
+      margin-right: var(--spacing-x1);
+    }
+
+    .search-help-example {
+      display: inline-block;
+      font-family: inherit;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: var(--color-bg-light);
+    }
+  }
+}

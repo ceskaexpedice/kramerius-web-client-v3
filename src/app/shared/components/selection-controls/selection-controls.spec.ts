@@ -42,6 +42,11 @@ describe('SelectionControls AI actions', () => {
     expect(aiButtons(setup({ textAllowed: false }).nativeElement)).toBe(0);
   });
 
+  it('hides the selection-text button when the licence denies working with the text (DNNT)', () => {
+    expect(setup({ textAllowed: false }).nativeElement.querySelector('.icon-text')).toBeNull();
+    expect(setup().nativeElement.querySelector('.icon-text')).not.toBeNull();
+  });
+
   it('hides them when AI is switched off', () => {
     expect(aiButtons(setup({ aiFeature: false }).nativeElement)).toBe(0);
     expect(aiButtons(setup({ aiControl: false }).nativeElement)).toBe(0);

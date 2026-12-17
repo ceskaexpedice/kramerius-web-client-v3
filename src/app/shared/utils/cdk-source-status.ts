@@ -20,3 +20,14 @@ export function enabledCdkCollections(collections: string[] | null | undefined):
 export function isCdkSourceDisabled(code: string | null | undefined): boolean {
   return !!code && disabledSources.has(code);
 }
+
+/**
+ * The member libraries of a document whose every source is switched off, or an
+ * empty list when at least one is still on (or the document lists none). The
+ * reader then has nothing to read the document from: it is unavailable because
+ * of the outage, not locked.
+ */
+export function unavailableCdkSources(collections: string[] | null | undefined): string[] {
+  const list = [...new Set(collections ?? [])];
+  return list.length && list.every(code => disabledSources.has(code)) ? list : [];
+}

@@ -65,3 +65,24 @@ describe('SelectComponent virtual list', () => {
     expect(select.getViewportHeight()).toBe('250px');
   });
 });
+
+describe('SelectComponent cleanup', () => {
+  it('stops observing <body> resizes once destroyed', () => {
+    const disconnect = jasmine.createSpy('disconnect');
+    const observe = jasmine.createSpy('observe');
+    const Original = window.ResizeObserver;
+    (window as any).ResizeObserver = class { observe = observe; disconnect = disconnect; unobserve() {} };
+    try {
+      TestBed.configureTestingModule({ imports: [HostComponent, TranslateModule.forRoot()] });
+      const fixture = TestBed.createComponent(HostComponent);
+      fixture.detectChanges();
+      expect(observe).toHaveBeenCalledWith(document.body);
+
+      fixture.destroy();
+
+      expect(disconnect).toHaveBeenCalled();
+    } finally {
+      (window as any).ResizeObserver = Original;
+    }
+  });
+});

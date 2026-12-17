@@ -186,16 +186,15 @@ export class PeriodicalFiltersComponent extends BaseFiltersComponent {
   protected readonly customDefinedFacetsEnum = customDefinedFacetsEnum;
   protected readonly facetKeysEnum = facetKeysEnum;
 
-  // Year range slider bounds follow the periodical's actual publication span
-  // (falling back to the global defaults until metadata loads).
+  // Year range slider bounds follow the whole periodical's publication span -
+  // inside a volume too, so a range beyond the volume can be chosen (#50; it
+  // then leads to the years level). Global defaults until metadata loads.
   get periodicalYearMin(): number {
-    const year = Number(this.periodicalService.metadata?.dateRangeStartYear);
-    return Number.isFinite(year) && year > 0 ? year : this.defaultYearRangeFrom;
+    return this.periodicalService.periodicalYearSpan().start ?? this.defaultYearRangeFrom;
   }
 
   get periodicalYearMax(): number {
-    const year = Number(this.periodicalService.metadata?.dateRangeEndYear);
-    return Number.isFinite(year) && year > 0 ? year : this.currentYear;
+    return this.periodicalService.periodicalYearSpan().end ?? this.currentYear;
   }
 
   /**
@@ -203,20 +202,19 @@ export class PeriodicalFiltersComponent extends BaseFiltersComponent {
    * volume (its first issue) or periodical (1.1. of its first year) instead of today.
    */
   get periodicalDefaultDate(): Date | null {
-    const boundsMin = this.periodicalService.dateFilterBounds().min;
-    if (boundsMin) return boundsMin;
-    const year = Number(this.periodicalService.metadata?.dateRangeStartYear);
-    return Number.isFinite(year) && year > 0 ? new Date(year, 0, 1) : null;
+    return this.periodicalService.dateFilterDefault();
   }
 
-  // Clamped to the slider bounds so a hand-edited URL (e.g. yearTo=1898 inside
-  // volume 1897) can't push the year range outside the current document.
+  // Clamped to the slider bounds (the periodical's span) so a hand-edited URL
+  // can't push the year range outside the periodical.
+  // Without a year filter the range shows the opened document's own years: the
+  // volume's year inside a volume, the whole span on the years level.
   get periodicalYearFrom(): number {
-    return this.clampYear(this.customSearchService.getYearFrom() ?? this.periodicalYearMin);
+    return this.clampYear(this.customSearchService.getYearFrom() ?? this.documentYear('dateRangeStartYear') ?? this.periodicalYearMin);
   }
 
   get periodicalYearTo(): number {
-    return this.clampYear(this.customSearchService.getYearTo() ?? this.periodicalYearMax);
+    return this.clampYear(this.customSearchService.getYearTo() ?? this.documentYear('dateRangeEndYear') ?? this.periodicalYearMax);
   }
 
   // The applied year range here is the periodical's (clamped) span, not the
@@ -231,6 +229,12 @@ export class PeriodicalFiltersComponent extends BaseFiltersComponent {
 
   override get yearRangeTo(): number {
     return this.periodicalYearTo;
+  }
+
+  private documentYear(field: 'dateRangeStartYear' | 'dateRangeEndYear'): number | null {
+    const meta = this.periodicalService.metadata;
+    const year = Number(meta?.[field] ?? meta?.dateRangeStartYear);
+    return Number.isFinite(year) && year > 0 ? year : null;
   }
 
   private clampYear(year: number): number {

@@ -77,7 +77,8 @@
       </ng-container>
 
       <!-- Document Sidebar for non-PDF/non-EPUB documents or articles -->
-      <ng-container *ngIf="((!document.pdf && !detailViewService.isEpub && !document.epub) || document.model === DocumentTypeEnum.article) && document.model !== DocumentTypeEnum.soundrecording">
+      <!-- No pages to list or search while every library of the document is switched off. -->
+      <ng-container *ngIf="((!document.pdf && !detailViewService.isEpub && !document.epub) || document.model === DocumentTypeEnum.article) && document.model !== DocumentTypeEnum.soundrecording && !document.unavailableCdkSources?.length">
         @let hasArticles = detailViewService.hasArticles$ | async;
         @let hasPages = detailViewService.pagesOnly && detailViewService.pagesOnly.length > 0;
         @let hasParts = detailViewService.hasConvoluteParts();
@@ -238,7 +239,12 @@
 
           <!-- Show access denied after access check completes and fails -->
           @let keepViewer = checkState === 'LOADING' && viewerAccessGrantedFor() === document.uuid;
-          @if (checkState === 'LOADED' && isAccessDenied(document)) {
+          @if (document.unavailableCdkSources?.length) {
+            <!-- Every library holding the document is switched off (outage): it
+                 cannot be read now, which is not the same as being locked. -->
+            <app-document-source-unavailable [sources]="document.unavailableCdkSources">
+            </app-document-source-unavailable>
+          } @else if (checkState === 'LOADED' && isAccessDenied(document)) {
             <app-document-access-denied [metadata]="document">
             </app-document-access-denied>
           } @else if (checkState === 'INITIAL' || (checkState === 'LOADING' && !keepViewer)) {
@@ -287,6 +293,13 @@
               }
             }
           }
+
+          <!-- The read-aloud player, over the viewer whatever its mode (selection,
+               AI panel open or closed, phone). With the AI panel alone it moves
+               to the panel's bottom edge below. -->
+          @if (!(aiPanelService.panelVisible() && aiPanelService.effectivePanelMode() === 'ai-only')) {
+            <app-tts-playback-bar></app-tts-playback-bar>
+          }
         </div>
 
 
@@ -326,6 +339,9 @@
 
         @if (aiPanelService.panelVisible()) {
           <app-ai-content-panel></app-ai-content-panel>
+        }
+        @if (aiPanelService.panelVisible() && aiPanelService.effectivePanelMode() === 'ai-only') {
+          <app-tts-playback-bar placement="bottom"></app-tts-playback-bar>
         }
       </div>
       <!--
@@ -444,7 +460,8 @@
             </app-search-results-sidebar>
           }
           @case ('ai') {
-            <app-ai-actions></app-ai-actions>
+            <!-- The output appears under the panel: close it once an action starts. -->
+            <app-ai-actions (actionStarted)="onMobileSectionClosed()"></app-ai-actions>
           }
         }
       </div>

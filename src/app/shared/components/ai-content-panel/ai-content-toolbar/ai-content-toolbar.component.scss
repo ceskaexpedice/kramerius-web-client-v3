@@ -1,4 +1,8 @@
-@use 'mixins' as m;
+// Block, so the ResizeObserver sees the real width (see compact()).
+:host {
+  display: block;
+  container-type: inline-size;
+}
 
 .ai-content-toolbar {
   display: flex;
@@ -39,35 +43,101 @@
     flex-shrink: 0;
   }
 
-  @include m.respond(mobile-sm) {
+  &__more {
+    position: relative;
+    display: flex;
+  }
+
+  // Phones and the narrow desktop panel (class set by compact()).
+  &.compact {
     padding: var(--spacing-x2);
     gap: var(--spacing-x2);
+    // One row on 320-430px: language | Original | more | close.
+    // Wrapping stays as a safety net (e.g. long translations) so close is
+    // never pushed off-screen.
+    flex-wrap: wrap;
 
-    &__title {
+    .ai-content-toolbar__left {
+      flex: 0 0 auto;
+    }
+
+    .ai-content-toolbar__right {
+      flex: 1 1 auto;
+      flex-wrap: nowrap;
+      flex-shrink: 1;
+      gap: var(--spacing-x1);
+    }
+
+    // Original switch takes the free space so the rest sits at the right edge.
+    mat-slide-toggle {
+      margin-right: auto;
+      white-space: nowrap;
+    }
+
+    .ai-content-toolbar__more {
+      order: 2;
+    }
+
+    .close-button {
+      order: 3;
+    }
+
+    .ai-content-toolbar__popover {
+      position: absolute;
+      top: calc(100% + var(--spacing-x2));
+      right: 0;
+      z-index: 20;
+      display: flex;
+      gap: var(--spacing-x1);
+      padding: var(--spacing-x2);
+      background: var(--color-bg-base);
+      border: 1px solid var(--color-border-light);
+      border-radius: var(--base-border-radius);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .ai-content-toolbar__title {
       display: none;
     }
-
-    &__left {
-      flex: 0 1 auto;
-    }
-
-    &__right {
-      flex: 0 1 auto;
-    }
   }
+}
+
+// The whole "Original" label toggles; a 36px row makes it an easy tap target.
+:host ::ng-deep mat-slide-toggle .mdc-form-field {
+  min-height: 36px;
+}
+
+// Compact language trigger (flag + chevron) with a 36px touch height.
+:host ::ng-deep .ai-content-toolbar.compact app-language-select .selected {
+  height: 36px;
+  padding: 0 var(--spacing-x2);
+  box-sizing: border-box;
 }
 
 :host ::ng-deep mat-slide-toggle label {
   color: var(--color-text-base);
 }
 
+// Neutral close: closing is not destructive, so red only on hover.
 .close-button {
-  background-color: var(--color-error);
-  color: var(--color-text-on-color);
+  color: var(--color-text-base);
   font-size: var(--font-size-small);
 
   &:hover {
-    background-color: #b21010;
+    background-color: var(--color-error);
     color: var(--color-text-on-color);
+  }
+}
+
+// 320-379px: the switch plus the longest label ("Originalas", lt) only fit on
+// one row with slimmer paddings and gaps.
+@container (max-width: 379px) {
+  .ai-content-toolbar.compact {
+    padding-inline: var(--spacing-x1);
+    gap: var(--spacing-x1);
+  }
+
+  :host ::ng-deep .ai-content-toolbar.compact app-language-select .selected {
+    padding: 0 var(--spacing-x1);
   }
 }

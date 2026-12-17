@@ -50,3 +50,38 @@ describe('SearchService.dispatchSearch paging', () => {
     expect(searchAction(dispatched).page).toBe(60);
   });
 });
+
+/** Each results tab keeps its own sort (#211). */
+describe('SearchService tab sorts', () => {
+  function makeService(sortBy: string, sortDirection: string) {
+    const service = Object.create(SearchService.prototype) as any;
+    service._sortBy = signal(sortBy);
+    service._sortDirection = signal(sortDirection);
+    service.tabSorts = new Map();
+    return service;
+  }
+
+  it('defaults the map to relevance and the All tab to relevance or newest by query', () => {
+    const service = makeService('title.sort', 'asc');
+    expect(service.sortForTab('map', '')).toEqual({ sortBy: 'score', sortDirection: 'desc' });
+    expect(service.sortForTab('all', 'praha')).toEqual({ sortBy: 'score', sortDirection: 'desc' });
+    expect(service.sortForTab('all', '')).toEqual({ sortBy: 'created', sortDirection: 'desc' });
+  });
+
+  it('restores the sort each tab was left with, independently', () => {
+    const service = makeService('title.sort', 'asc');
+    service.rememberTabSort('all');
+    service.setSort('date.max', 'desc');
+    service.rememberTabSort('map');
+
+    expect(service.sortForTab('all', '')).toEqual({ sortBy: 'title.sort', sortDirection: 'asc' });
+    expect(service.sortForTab('map', '')).toEqual({ sortBy: 'date.max', sortDirection: 'desc' });
+  });
+
+  it('resets the direction with the field on a new default sort', () => {
+    const service = makeService('title.sort', 'asc');
+    service.setSortByToRelevance();
+    expect(service.sortBy).toBe('score');
+    expect(service.sortDirection).toBe('desc');
+  });
+});

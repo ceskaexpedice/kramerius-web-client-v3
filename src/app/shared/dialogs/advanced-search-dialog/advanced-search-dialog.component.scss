@@ -111,9 +111,30 @@ hr {
 }
 
 .filters--description {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--spacing-x3);
+  row-gap: var(--spacing-x1);
   margin-bottom: var(--spacing-x4);
   color: var(--color-text-tertiary);
   font-size: var(--font-size-small);
+
+  .search-help-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-x1);
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    font-size: inherit;
+    line-height: inherit;
+
+    i {
+      font-size: 1.15em;
+      line-height: 1;
+    }
+  }
 
   @include respond(mobile-sm) {
     line-height: var(--line-height-1);

@@ -1,6 +1,8 @@
 <app-search-hero></app-search-hero>
 
 @for (section of sections; track section.type + $index) {
+  <!-- The wrapper carries the section's anchor outside @defer, so `/#anchor` finds it before the section loads. -->
+  <div class="home-section" [attr.id]="section.anchor || null">
     @if (section.type === 'periodicals') {
         <app-periodicals-section></app-periodicals-section>
     } @else if (section.type === 'books') {
@@ -22,6 +24,7 @@
             <div class="section-placeholder" style="min-height: 320px;"></div>
         }
     }
+  </div>
 }
 
 <app-footer></app-footer>

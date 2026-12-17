@@ -1,0 +1,66 @@
+@if (tts.isReading()) {
+  <div class="tts-bar" role="region" [attr.aria-label]="'ai.tts-player' | translate"
+       [class.blocked]="tts.playbackBlocked()"
+       [class.tts-bar--idle]="idle() && !pinned()">
+    @if (idle() && !pinned()) {
+      <!-- Collapsed to the "now playing" icon: one tap or click opens the controls again. -->
+      <button type="button" class="tts-bar__expand" (click)="expand()"
+              [attr.aria-label]="'ai.tts-show-controls' | translate"
+              [appCdkTooltip]="'ai.tts-show-controls' | translate"></button>
+    }
+    <span class="tts-bar__indicator" aria-hidden="true">
+      @if (tts.loading()) {
+        <span class="tts-bar__spinner"></span>
+      } @else {
+        <span class="tts-bar__eq" [class.paused]="tts.isPaused() || tts.playbackBlocked()"><i></i><i></i><i></i></span>
+      }
+    </span>
+
+    <div class="tts-bar__status" aria-live="polite">
+      <span class="tts-bar__title">
+        @if (tts.readingSelection()) {
+          {{ 'ai.tts-reading-selection' | translate }}
+        } @else if (pageLabel()) {
+          {{ 'ai.tts-reading-page' | translate: { page: pageLabel() } }}
+        } @else {
+          {{ 'ai.tts-reading' | translate }}
+        }
+      </span>
+      @if (tts.playbackBlocked() || tts.loading() || tts.isPaused() || translatedToName()) {
+        <span class="tts-bar__detail">
+          @if (tts.playbackBlocked()) {
+            <span class="tts-bar__state">{{ 'ai.tts-blocked' | translate }}</span>
+          } @else if (tts.loading()) {
+            <span class="tts-bar__state">{{ 'ai.tts-loading' | translate }}</span>
+          } @else if (tts.isPaused()) {
+            <span class="tts-bar__state">{{ 'ai.tts-paused' | translate }}</span>
+          }
+          @if (translatedToName(); as language) {
+            <span class="tts-bar__translated">{{ 'ai.tts-machine-translation' | translate: { language } }}</span>
+          }
+        </span>
+      }
+    </div>
+
+    <div class="tts-bar__actions">
+      @let playPause = playPauseKey() | translate;
+      <button type="button" class="button square-button tts-bar__button tts-bar__play"
+              (click)="onPlayPause()"
+              [attr.aria-label]="playPause" [appCdkTooltip]="playPause" [title]="playPause">
+        <i class="icon" [class.icon-pause]="!tts.isPaused()" [class.icon-play]="tts.isPaused()" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="button square-button tts-bar__button"
+              (click)="onStop()"
+              [attr.aria-label]="'ai.tts-stop' | translate" [appCdkTooltip]="'ai.tts-stop' | translate"
+              [title]="'ai.tts-stop' | translate">
+        <i class="icon icon-stop" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="button square-button tts-bar__button tts-bar__settings"
+              (click)="onSettings()"
+              [attr.aria-label]="'ai.tts-settings' | translate" [appCdkTooltip]="'ai.tts-settings' | translate"
+              [title]="'ai.tts-settings' | translate">
+        <i class="icon icon-settings-2" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+}

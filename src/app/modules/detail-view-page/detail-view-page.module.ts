@@ -34,9 +34,11 @@ import { ViewerTapToggleDirective } from '../../shared/directives/viewer-tap-tog
 import { FavoritesPopupComponent } from '../../shared/components/favorites-popup/favorites-popup.component';
 import {InlineLoaderComponent} from '../../shared/components/inline-loader/inline-loader.component';
 import { SelectionModeInfoComponent } from '../../shared/components/selection-mode-info/selection-mode-info.component';
+import { TtsPlaybackBarComponent } from '../../shared/components/tts-playback-bar/tts-playback-bar.component';
 import { DetailArticlesListComponent } from './components/detail-articles-list/detail-articles-list.component';
 import { DetailPartsListComponent } from './components/detail-parts-list/detail-parts-list.component';
 import {DocumentAccessDenied} from './components/access-denied/document-access-denied/document-access-denied';
+import {DocumentSourceUnavailable} from './components/access-denied/document-source-unavailable/document-source-unavailable';
 import { LicenseBarComponent } from './components/license-bar/license-bar.component';
 import { MatDialogModule } from '@angular/material/dialog';
 import { RestrictedPagesInfoDialogComponent } from '../../shared/dialogs/restricted-pages-info-dialog/restricted-pages-info-dialog.component';
@@ -105,9 +107,11 @@ const routes: Routes = [
 		FavoritesPopupComponent,
 		InlineLoaderComponent,
 		SelectionModeInfoComponent,
+		TtsPlaybackBarComponent,
 		DetailArticlesListComponent,
 		DetailPartsListComponent,
 		DocumentAccessDenied,
+		DocumentSourceUnavailable,
 		DatePipe,
 		LicenseBarComponent,
 		MatDialogModule,

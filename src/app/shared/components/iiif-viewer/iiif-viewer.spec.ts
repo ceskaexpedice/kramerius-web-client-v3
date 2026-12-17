@@ -604,10 +604,11 @@ describe('IIIFViewer holdPage', () => {
 });
 
 describe('IIIFViewer selection toolbar auto-collapse', () => {
-  function makeComponent() {
+  function makeComponent(textAllowed = true) {
     const component = Object.create(IIIFViewer.prototype) as IIIFViewer;
     const panel = { showTranslation: jasmine.createSpy('showTranslation'), showSummary: jasmine.createSpy('showSummary') };
     (component as any).aiPanelService = panel;
+    (component as any).detailViewService = { isActionAllowed: () => textAllowed };
     (component as any).iiifViewerService = { getSelectedRegion: () => ({ x: 0, y: 0, w: 1, h: 1 }) };
     (component as any).imagePid = 'uuid:page';
     (component as any).cdr = { detectChanges: () => {} };
@@ -642,6 +643,18 @@ describe('IIIFViewer selection toolbar auto-collapse', () => {
     component.selectionControlsCollapsed = true;
     component.onSelectionTranslate();
     expect(component.selectionControlsAutoCollapsed).toBeFalse();
+  });
+
+  it('does nothing with the text of a page whose licence protects it (DNNT)', () => {
+    const { component, panel } = makeComponent(false);
+    const alto = jasmine.createSpy('fetchAltoXml');
+    (component as any).altoService = { fetchAltoXml: alto };
+    component.onText();
+    component.onSelectionTranslate();
+    component.onSelectionSummarize();
+    expect(alto).not.toHaveBeenCalled();
+    expect(panel.showTranslation).not.toHaveBeenCalled();
+    expect(panel.showSummary).not.toHaveBeenCalled();
   });
 
   it('hands control back to the reader once they expand it', () => {

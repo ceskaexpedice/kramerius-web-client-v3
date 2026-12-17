@@ -55,8 +55,28 @@ Každá položka v `sections[]` je objekt. Pole společná pro **všechny** typy
 | `type` | ano | Typ sekce. Určuje, jak se sekce vykreslí. Seznam povolených hodnot viz níže. |
 | `title` | viz typ | Nadpis sekce. Lokalizovaný text. U některých typů se ignoruje. |
 | `visible` | ne | Když je `false`, sekce se úplně přeskočí. Výchozí `true`. Hodí se pro dočasné schování bez mazání konfigurace. |
+| `anchor` | ne | Kotva sekce pro přímý odkaz. Odkaz `https://<klient>/#<anchor>` (u knihovny např. `/mzk#seznamy`) otevře domovskou stránku a posune ji na tuto sekci. Jen písmena bez diakritiky, číslice a `-`; v rámci stránky musí být jedinečná. Viz [Odkaz na sekci](#odkaz-na-sekci-kotva). |
 
 Další pole (`items`, `categories`, `tags`, `sectionUrl`, `buttonText`, `cardVariant`, `pids`, `hideIfEmpty`, `showCount`) jsou specifické pro jednotlivé typy a popisují se u každého typu samostatně.
+
+### Odkaz na sekci (kotva)
+
+Sekce na domovské stránce nemají vlastní URL. Aby se dalo odkázat přímo na konkrétní sekci – typicky kurátorský seznam sdílený na sociálních sítích – nastavte jí `anchor`:
+
+```json
+{
+  "type": "featured-documents",
+  "anchor": "seznamy",
+  "title": { "cs": "Letní čtení", "en": "Summer reading" },
+  "items": [ ... ]
+}
+```
+
+Odkaz `https://<klient>/#seznamy` pak otevře domovskou stránku rovnou na této sekci.
+
+- **Trvalý odkaz při obměně seznamů:** kotvu (např. `seznamy`) přesuňte na nový seznam a sdílené odkazy budou dál fungovat.
+- **Odkaz na konkrétní seznam:** dejte každému seznamu vlastní kotvu (např. `leto-2026`, `ondrej-neff`). Po odebrání seznamu odkaz otevře domovskou stránku od začátku.
+- Když kotva v konfiguraci neexistuje, stránka se otevře normálně od začátku.
 
 ---
 

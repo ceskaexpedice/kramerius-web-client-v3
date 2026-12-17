@@ -21,6 +21,8 @@ import { SearchService } from '../../shared/services/search.service';
 import { TranslateService } from '@ngx-translate/core';
 import { MobileNavItem } from '../../shared/components/mobile-nav-bar/mobile-nav-bar.component';
 import { formatIssueDateLabel } from '../../shared/utils/periodical-date';
+import { Store } from '@ngrx/store';
+import { clearDocumentDetail } from '../../shared/state/document-detail/document-detail.actions';
 
 @Component({
   selector: 'app-periodical-view-page',
@@ -37,6 +39,7 @@ export class PeriodicalPageComponent implements OnInit, OnDestroy {
   private uiStateService = inject(UiStateService);
   private searchService = inject(SearchService);
   private translate = inject(TranslateService);
+  private store = inject(Store);
 
   // Mobile right-panel state (bottom nav bar + fixed panel).
   private static readonly MOBILE_NAV_BAR_HEIGHT = 60;
@@ -181,6 +184,13 @@ export class PeriodicalPageComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.subscriptions.forEach(sub => sub.unsubscribe());
     this.favoritesHelper.cleanup();
+    // The page loads the periodical into the shared document-detail store
+    // (`loadPeriodical` → `loadDocumentDetail`). Left there, a volume or issue
+    // opened from it first rendered as the periodical: the metadata panel picked
+    // the periodical's source (e.g. `nkp`) and the in-document search ran scoped
+    // to it, finding nothing in a volume only another library holds. The detail
+    // page clears the store when it is left; do the same here.
+    this.store.dispatch(clearDocumentDetail());
   }
 
   /**

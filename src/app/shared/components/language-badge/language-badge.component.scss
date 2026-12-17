@@ -1,6 +1,13 @@
 :host {
   --badge-base-size: 16px;
-  --badge-size: calc(var(--badge-base-size) * var(--accessibility-text-scale));
+  // A whole number of screen px. The global UI zoom (0.9) made a 16px flag
+  // 14.4px: its stripes fell between pixel rows and each edge got a blended
+  // row (and the box could snap to 14×15). Round the zoomed size, then undo
+  // the zoom.
+  --badge-size: calc(
+    round(var(--badge-base-size) * var(--accessibility-text-scale) * var(--ui-zoom, 1), 1px)
+    / var(--ui-zoom, 1)
+  );
   --badge-font-size: calc(var(--badge-base-size) * var(--accessibility-text-scale) * 0.6);
   display: inline-flex;
   align-items: center;

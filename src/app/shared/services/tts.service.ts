@@ -6,8 +6,10 @@ import { DetailViewService } from '../../modules/detail-view-page/services/detai
 import { IIIFViewerService } from './iiif-viewer.service';
 import { SettingsService } from '../../modules/settings/settings.service';
 import { ToastService } from './toast.service';
+import { AppTranslationService } from '../translation/app-translation.service';
+import { TtsVoiceEntry } from '../../modules/settings/settings.model';
 import { Observable, of } from 'rxjs';
-import { take, switchMap } from 'rxjs/operators';
+import { filter, skip, take, switchMap } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class TtsService {
@@ -19,6 +21,7 @@ export class TtsService {
   private settingsService = inject(SettingsService);
   private toastService = inject(ToastService);
   private aiPanelService = inject(AiPanelService);
+  private appTranslation = inject(AppTranslationService);
 
   private audio = new Audio();
   private prefetchedAudio: string | null = null;
@@ -33,6 +36,16 @@ export class TtsService {
    */
   private consecutiveFailures = 0;
   private static readonly MAX_CONSECUTIVE_FAILURES = 3;
+  /**
+   * Bumped whenever pending speech must be thrown away (stop, a voice change).
+   * A TTS reply carries the value it was requested under and is dropped when it
+   * no longer matches, so audio in the old voice never plays after a restart.
+   */
+  private generation = 0;
+  /** The voice the current block was requested with, to tell a real voice change from any other settings save. */
+  private activeVoiceKey: string | null = null;
+  /** Bumped on every settings save, so computed state built on the voice settings refreshes. */
+  private settingsVersion = signal(0);
 
   // --- State signals ---
   private _isReading = signal(false);
@@ -44,6 +57,8 @@ export class TtsService {
   private _documentUuid = signal<string | null>(null);
   private _playbackBlocked = signal(false);
   private _error = signal<string | null>(null);
+  private _loading = signal(false);
+  private _readingSelection = signal(false);
   /**
    * Selected area being read, or null for whole pages. A region is read once
    * and reading stops there instead of moving on to the next page.
@@ -65,6 +80,29 @@ export class TtsService {
    */
   readonly error = this._error.asReadonly();
 
+  /**
+   * Waiting for audio: the transcript, language detection, translation or the
+   * speech itself is still on its way. True from `startReading` (and each page
+   * turn or block not prefetched) until the browser actually starts playing.
+   */
+  readonly loading = this._loading.asReadonly();
+
+  /** The reading is of a selected area, not of the whole page. */
+  readonly readingSelection = this._readingSelection.asReadonly();
+
+  /**
+   * The language the voice speaks when it is not the document's own, i.e. the
+   * text is machine-translated before it is read (`maybeTranslate`); null when
+   * the original is read or the language is not known yet.
+   */
+  readonly translatedTo = computed(() => {
+    this.settingsVersion();
+    const lang = this._detectedLanguage();
+    if (!lang || !this._isReading()) return null;
+    const { voiceLangCode } = this.resolveVoiceAndProvider(lang);
+    return voiceLangCode && voiceLangCode !== lang ? voiceLangCode : null;
+  });
+
   readonly currentBlock = computed(() => {
     const blocks = this._blocks();
     const index = this._currentBlockIndex();
@@ -76,6 +114,20 @@ export class TtsService {
   private _voice = signal<string | null>(null);
 
   constructor() {
+    // A selected area is read only while it is selected: cancelling the
+    // selection (its X, Esc, or a page turn) also ends its reading, so the
+    // audio never outlives the area it belongs to.
+    this.iiifViewerService.isSelectionMode$?.pipe(filter(on => !on)).subscribe(() => {
+      if (this._readingSelection()) this.stop();
+    });
+
+    // A voice saved in the settings while reading takes over at once: the block
+    // being read starts again in the new voice (#161 follow-up).
+    this.settingsService.settings$?.pipe(skip(1)).subscribe(() => {
+      this.settingsVersion.update(v => v + 1);
+      this.onVoiceSettingsChanged();
+    });
+
     this.audio.addEventListener('ended', () => {
       if (this.isPlayingBlock) {
         this.isPlayingBlock = false;
@@ -97,6 +149,8 @@ export class TtsService {
   startReading(pagePid: string, documentUuid?: string, region?: TextRegion | null): void {
     this.stop();
     this.region = region ?? null;
+    this._readingSelection.set(!!this.region);
+    this._loading.set(true);
     // Cleared here rather than in stop(), so the reason for an aborted run
     // survives the stop() that aborting itself performs.
     this._error.set(null);
@@ -144,6 +198,8 @@ export class TtsService {
   }
 
   stop(): void {
+    this.generation++;
+    this.activeVoiceKey = null;
     this.isPlayingBlock = false;
     this.audio.pause();
     this.cleanupBlobUrl();
@@ -151,6 +207,8 @@ export class TtsService {
     this.prefetchingBlockIndex = -1;
     this.consecutiveFailures = 0;
     this._playbackBlocked.set(false);
+    this._loading.set(false);
+    this._readingSelection.set(false);
 
     this._isReading.set(false);
     this._isPaused.set(false);
@@ -283,7 +341,10 @@ export class TtsService {
 
     const block = blocks[index];
     const lang = this._detectedLanguage() || 'cs';
-    const { voice, provider, voiceLangCode } = this.resolveVoiceAndProvider(lang);
+    const resolved = this.resolveVoiceAndProvider(lang);
+    const { voice, provider, voiceLangCode } = resolved;
+    this.activeVoiceKey = this.voiceKey(resolved);
+    const generation = this.generation;
 
     // Show highlight on the current block
     this.iiifViewerService.showTtsHighlight(block);
@@ -299,17 +360,19 @@ export class TtsService {
     }
 
     // Request TTS for current block (translate first if languages differ)
+    this._loading.set(true);
     this.maybeTranslate(block.text, lang, voiceLangCode).pipe(
       switchMap(text => this.aiApiService.textToSpeech(text, voiceLangCode || lang, provider, voice)),
       take(1)
     ).subscribe({
         next: (audioContent) => {
-          if (!this._isReading()) return;
+          if (!this._isReading() || generation !== this.generation) return;
           this.playAudioContent(audioContent);
           // Start prefetching next block
           this.prefetchNextBlock();
         },
         error: (err) => {
+          if (generation !== this.generation) return;
           console.error('TTS error for block:', err);
           // Skip to next block, but under the consecutive-failure ceiling —
           // unless this is terminal (quota), which aborts the whole run.
@@ -329,16 +392,18 @@ export class TtsService {
     const { voice, provider, voiceLangCode } = this.resolveVoiceAndProvider(lang);
 
     this.prefetchingBlockIndex = nextIndex;
+    const generation = this.generation;
     this.maybeTranslate(nextBlock.text, lang, voiceLangCode).pipe(
       switchMap(text => this.aiApiService.textToSpeech(text, voiceLangCode || lang, provider, voice)),
       take(1)
     ).subscribe({
         next: (audioContent) => {
-          if (this.prefetchingBlockIndex === nextIndex) {
+          if (this.prefetchingBlockIndex === nextIndex && generation === this.generation) {
             this.prefetchedAudio = audioContent;
           }
         },
         error: (err) => {
+          if (generation !== this.generation) return;
           // A prefetch failure is normally harmless — the block is re-requested
           // when playback reaches it. Quota exhaustion is the exception: the
           // retry would fail identically, so abort now instead of letting the
@@ -366,13 +431,17 @@ export class TtsService {
 
     this.audio.src = url;
     this.isPlayingBlock = true;
+    const generation = this.generation;
     this.audio.play().then(() => {
+      if (generation !== this.generation) return;
       // Playback actually started: the block is being read, so reset the guard.
       this.audioUnlocked = true;
+      this._loading.set(false);
       this._playbackBlocked.set(false);
       this.consecutiveFailures = 0;
     }).catch(err => {
-      if (!this.isPlayingBlock) return;
+      // Interrupted by a stop or a voice change: not a failure of this block.
+      if (!this.isPlayingBlock || generation !== this.generation) return;
       this.isPlayingBlock = false;
 
       // A blocked autoplay is NOT a reason to skip the block: advancing here is
@@ -380,6 +449,7 @@ export class TtsService {
       // turning pages while silent (issue #161). Hold position and let the user
       // resume with a tap, which counts as the gesture the browser is waiting for.
       if (this.isAutoplayBlocked(err)) {
+        this._loading.set(false);
         this._playbackBlocked.set(true);
         this._isPaused.set(true);
         return;
@@ -437,7 +507,8 @@ export class TtsService {
     this.consecutiveFailures++;
     if (this.consecutiveFailures >= TtsService.MAX_CONSECUTIVE_FAILURES) {
       console.error(`TTS: stopping after ${this.consecutiveFailures} consecutive failures`);
-      this.stop();
+      // Say so: a silent stop looked like the reading skipping through the page.
+      this.abortWithError('ai.read-aloud-failed');
       return;
     }
 
@@ -480,6 +551,7 @@ export class TtsService {
       this._blocks.set([]);
       this.prefetchedAudio = null;
       this.prefetchingBlockIndex = -1;
+      this._loading.set(true);
 
       // Navigate the viewer to the next page
       this.detailViewService.goToPage(currentIndex + 1);
@@ -496,11 +568,51 @@ export class TtsService {
   }
 
   /**
+   * Settings were saved. If that changed the voice reading the current text,
+   * drop the audio in the old voice (playing, prefetched or still on its way)
+   * and read the current block again in the new one. A paused or blocked reading
+   * starts playing again, as after a fresh start. Any other settings change
+   * leaves the reading alone.
+   */
+  private onVoiceSettingsChanged(): void {
+    if (!this._isReading()) return;
+    const lang = this._detectedLanguage();
+    // Language not known yet: the first block is still being prepared and will
+    // pick its voice from the new settings when it is.
+    if (!lang || this.activeVoiceKey === null) return;
+    if (this.voiceKey(this.resolveVoiceAndProvider(lang)) === this.activeVoiceKey) return;
+
+    this.generation++;
+    this.isPlayingBlock = false;
+    this.audio.pause();
+    this.cleanupBlobUrl();
+    this.prefetchedAudio = null;
+    this.prefetchingBlockIndex = -1;
+    this.consecutiveFailures = 0;
+    this._playbackBlocked.set(false);
+    this._isPaused.set(false);
+    this.unlockAudio();
+
+    const pagePid = this._currentPagePid();
+    // The panel follows the text heard: a new voice language means another translation.
+    if (pagePid) this.syncAiPanel(pagePid, lang);
+    this.readCurrentBlock();
+  }
+
+  private voiceKey(v: { voice?: string; provider: TtsProvider; voiceLangCode?: string }): string {
+    return `${v.provider}|${v.voice ?? ''}|${v.voiceLangCode ?? ''}`;
+  }
+
+  /**
    * Resolves the voice + provider to use for TTS based on settings.
    * 1. If user set a voice via _voice signal, use that with current provider
    * 2. If settings have a voice for the detected language, use that entry's voice + provider
    * 3. If settings have a primary voice, use that entry's voice + provider
    * 4. Fall back to undefined (API default)
+   *
+   * A reader who never saved any voices gets the previous client's default
+   * (kramerius-web-client `TtsService`): one primary entry for the UI language
+   * with the OpenAI "fable" voice — the same entry the reading settings create.
    *
    * Also returns voiceLangCode — the language the voice entry is configured for.
    * When voiceLangCode differs from the detected document language, the text
@@ -512,8 +624,7 @@ export class TtsService {
     if (override) return { voice: override, provider: this._provider() };
 
     const settings = this.settingsService.settings;
-    const voices = settings?.ttsVoices;
-    if (!voices?.length) return { provider: this._provider() };
+    const voices = settings?.ttsVoices?.length ? settings.ttsVoices : this.defaultVoiceEntries();
 
     // Look for exact language match
     const langEntry = voices.find(v => v.langCode === lang && v.voice);
@@ -523,7 +634,29 @@ export class TtsService {
     const primary = voices.find(v => v.isPrimary && v.voice);
     if (primary) return { voice: primary.voice, provider: primary.provider || this._provider(), voiceLangCode: primary.langCode };
 
-    return { provider: this._provider() };
+    return this.defaultVoice(lang);
+  }
+
+  /**
+   * The voices of a reader who has not set any: the UI language, read by the
+   * OpenAI "fable" voice. A text in another language is translated into it, as
+   * in the previous client. Keep in step with `SettingsReadSectionComponent`.
+   */
+  private defaultVoiceEntries(): TtsVoiceEntry[] {
+    const langCode = this.appTranslation.currentLanguage().code;
+    return [{ langCode, voice: 'fable', provider: 'openai', isPrimary: true }];
+  }
+
+  /**
+   * No voice is set for the language: the API default voice reads it. Google has
+   * no voice for some languages (Latin), so such text is translated to the UI
+   * language and read in that one instead (#161).
+   */
+  private defaultVoice(lang: string): { provider: TtsProvider; voiceLangCode?: string } {
+    const provider = this._provider();
+    if (provider !== 'google' || this.aiApiService.googleTtsSupports(lang)) return { provider };
+    const uiLang = this.appTranslation.currentLanguage().code.split('-')[0];
+    return { provider, voiceLangCode: this.aiApiService.googleTtsSupports(uiLang) ? uiLang : 'cs' };
   }
 
   /**

@@ -1,6 +1,9 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { ActivatedRoute } from '@angular/router';
+import { BehaviorSubject, of } from 'rxjs';
+
 import { SearchPageComponent } from './search-page.component';
 import { ConfigService } from '../../core/config/config.service';
 
@@ -28,6 +31,7 @@ describe('SearchPageComponent', () => {
         // The template only reads `homeSections`; an empty list keeps the
         // component's child sections out of this layout-focused spec.
         { provide: ConfigService, useValue: { homeSections: [] } },
+        { provide: ActivatedRoute, useValue: { fragment: of(null) } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -92,5 +96,77 @@ describe('SearchPageComponent', () => {
     // A fixed-height host clipped the footer's lower edge off its own box;
     // an auto-height host must contain it.
     expect(footerBottom).toBeLessThanOrEqual(Math.ceil(hostBottom));
+  });
+});
+
+/** #116: `/#anchor` links straight to a homepage section (e.g. a curated list). */
+describe('SearchPageComponent section anchors', () => {
+  let fixture: ComponentFixture<SearchPageComponent>;
+  let fragment$: BehaviorSubject<string | null>;
+  let scrolled: string[];
+
+  beforeEach(async () => {
+    fragment$ = new BehaviorSubject<string | null>(null);
+    scrolled = [];
+    spyOn(Element.prototype, 'scrollIntoView').and.callFake(function (this: Element) {
+      scrolled.push(this.id);
+    });
+
+    await TestBed.configureTestingModule({
+      declarations: [SearchPageComponent],
+      providers: [
+        {
+          provide: ConfigService,
+          useValue: {
+            homeSections: [
+              { type: 'link-tiles', title: 'Tiles' },
+              { type: 'featured-documents', title: 'Summer', anchor: 'seznamy' },
+            ],
+          },
+        },
+        { provide: ActivatedRoute, useValue: { fragment: fragment$ } },
+      ],
+      schemas: [NO_ERRORS_SCHEMA],
+    }).compileComponents();
+  });
+
+  function render(): HTMLElement {
+    fixture = TestBed.createComponent(SearchPageComponent);
+    fixture.detectChanges();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  afterEach(() => fixture.destroy());
+
+  it('puts the anchor on the section wrapper, outside @defer', () => {
+    const host = render();
+    const wrappers = host.querySelectorAll('.home-section');
+
+    expect(wrappers.length).toBe(2);
+    expect(wrappers[0].hasAttribute('id')).toBeFalse();
+    expect(wrappers[1].id).toBe('seznamy');
+  });
+
+  it('scrolls to the section named by the URL fragment', () => {
+    fragment$.next('seznamy');
+    render();
+
+    expect(scrolled).toContain('seznamy');
+  });
+
+  it('scrolls when the fragment changes on the open page', () => {
+    render();
+    expect(scrolled).toEqual([]);
+
+    fragment$.next('seznamy');
+
+    expect(scrolled).toContain('seznamy');
+  });
+
+  it('ignores a fragment no section uses', () => {
+    fragment$.next('neexistuje');
+    render();
+
+    expect(scrolled).toEqual([]);
   });
 });

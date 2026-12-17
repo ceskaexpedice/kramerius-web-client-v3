@@ -58,14 +58,20 @@ export class SelectionControls implements OnChanges, OnDestroy {
     ttsService = inject(TtsService);
 
     // Selection control visibility getters
+    /**
+     * The text of the selected area. Gated by the same `text` licence action as
+     * the page-text button in the viewer toolbar: the text layer of a DNNT page
+     * is protected and must not be shown for a crop of it either.
+     */
     get showText(): boolean {
-        return this.configService.isSelectionControlEnabled('text');
+        return this.configService.isSelectionControlEnabled('text')
+            && (this.detailViewService?.isActionAllowed('text') ?? true);
     }
 
     /**
-     * The crop *download* button. Selecting an area and previewing its text stay
-     * available under a restricted license — only taking the image away is
-     * blocked, which is exactly what `crop: false` means (DNNTO).
+     * The crop *download* button. Selecting an area stays available under a
+     * restricted license — only taking the image away is blocked, which is
+     * exactly what `crop: false` means (DNNTO).
      *
      * Outside the detail view there is no document to consult (the component is
      * also used where no DetailViewService is provided), so the license gate

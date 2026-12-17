@@ -17,7 +17,7 @@
       [inputTerm]="searchService.searchTerm"
       [showHistorySuggestions]="true"
       [showMicrophoneButton]="true"
-      [showHelpButton]="false" [prefixIcon]="'icon-search-normal-1'"
+      [showHelpButton]="true" [prefixIcon]="'icon-search-normal-1'"
       [autofocus]="!breakpointService.isCoarsePointer()" [showSubmitButton]="breakpointService.isMobile()" [autoSubmit]="false"
       (suggestionSelected)="searchService.onSuggestionSelected($event)">
     </app-autocomplete>

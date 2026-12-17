@@ -215,6 +215,15 @@ export class AiApiService {
     lv: 'lv-LV', et: 'et-EE',
   };
 
+  /**
+   * Whether Google TTS has voices for the language. A language outside the map
+   * (e.g. Latin) got a made-up voice like `la-LA-Standard-A`, every block failed
+   * and the read-aloud skipped through the page in silence (#161).
+   */
+  googleTtsSupports(lang: string): boolean {
+    return lang in AiApiService.LOCALE_MAP;
+  }
+
   private toGoogleLocale(lang: string): string {
     return AiApiService.LOCALE_MAP[lang] || `${lang}-${lang.toUpperCase()}`;
   }

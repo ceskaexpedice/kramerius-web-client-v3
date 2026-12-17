@@ -33,6 +33,29 @@ describe('AltoService', () => {
     service = TestBed.inject(AltoService);
   });
 
+  describe('reflowOcrText', () => {
+    it('joins the scan lines of a paragraph so the text fills the panel', () => {
+      expect(service.reflowOcrText('Předplatné pro Praha\ns donáškou\nměsíčně')).toBe('Předplatné pro Praha s donáškou měsíčně');
+    });
+
+    it('keeps blank lines as paragraph breaks', () => {
+      expect(service.reflowOcrText('Číslo 146\n\nV Praze,\n28. května\r\n  \r\nRočník XXXI')).toBe('Číslo 146\n\nV Praze, 28. května\n\nRočník XXXI');
+    });
+
+    it('puts back a word hyphenated at the end of a line', () => {
+      expect(service.reflowOcrText('admini-\nstrace a knih-\ntiskárny')).toBe('administrace a knihtiskárny');
+    });
+
+    it('leaves a dash at the end of a line alone', () => {
+      expect(service.reflowOcrText('Telefon —\nJednotlivé')).toBe('Telefon — Jednotlivé');
+      expect(service.reflowOcrText('Praha -\nBrno')).toBe('Praha - Brno');
+    });
+
+    it('copes with missing text', () => {
+      expect(service.reflowOcrText(null)).toBe('');
+    });
+  });
+
   describe('highlightPlainText', () => {
     const joined = (segments: { text: string }[]) => segments.map(s => s.text).join('');
     const hits = (segments: { text: string; match: boolean }[]) =>

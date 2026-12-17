@@ -1,5 +1,6 @@
 import {Component, inject, OnInit} from '@angular/core';
-import {MatDialogRef} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {SearchHelpDialogComponent} from '../search-help-dialog/search-help-dialog.component';
 import {TranslatePipe} from '@ngx-translate/core';
 import {NgForOf, NgIf} from '@angular/common';
 import {SelectedTagsComponent} from '../../components/selected-tags/selected-tags.component';
@@ -30,6 +31,7 @@ export class AdvancedSearchDialogComponent implements OnInit {
   private dialogRef = inject(MatDialogRef<AdvancedSearchDialogComponent>);
   public searchService = inject(SearchService);
   public advancedSearchService = inject(AdvancedSearchService);
+  private dialog = inject(MatDialog);
 
   ngOnInit(): void {
     this.advancedSearchService.initializeFromRoute();
@@ -60,6 +62,14 @@ export class AdvancedSearchDialogComponent implements OnInit {
 
   deleteAll() {
     this.clearAllPending();
+  }
+
+  openSearchHelp() {
+    this.dialog.open(SearchHelpDialogComponent, {
+      autoFocus: false,
+      panelClass: 'simple-dialog-panel',
+      ariaLabelledBy: 'search-help-dialog-title',
+    });
   }
 
   close() {

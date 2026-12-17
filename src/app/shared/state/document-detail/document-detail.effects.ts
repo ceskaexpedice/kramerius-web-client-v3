@@ -18,7 +18,16 @@ import { loadPagesWithSourceFallback, pickCdkCollection } from '../../utils/cdk-
 import { LibraryContextService } from '../../services/library-context.service';
 import { UserService } from '../../services/user.service';
 import { CdkSourceService } from '../../services/cdk-source.service';
-import { enabledCdkCollections } from '../../utils/cdk-source-status';
+import { enabledCdkCollections, unavailableCdkSources } from '../../utils/cdk-source-status';
+
+/**
+ * Whether a document's supplements are read inline after its own pages (#222).
+ * A periodical and its volumes list their supplements next to the issues
+ * instead, as entries of their own.
+ */
+function expandsSupplements(model: string | null | undefined): boolean {
+  return model !== DocumentTypeEnum.periodical && model !== DocumentTypeEnum.periodicalvolume;
+}
 
 @Injectable()
 export class DocumentDetailEffects {
@@ -106,12 +115,26 @@ export class DocumentDetailEffects {
         const isInConvolute = detailItem?.['root.model'] === DocumentTypeEnum.convolute
           && detailItem?.model !== DocumentTypeEnum.convolute
           && hasDistinctRoot;
+        // Every library of the document is switched off (outage): there is no
+        // source to read its pages or MODS from, and asking the aggregator anyway
+        // only brings back 503s that the reader would show as locked pages. Load
+        // the Solr record alone; the reader says the document is unavailable.
+        if (unavailableCdkSources(detailItem?.['cdk.collection']).length) {
+          return of({ detailItem, children: [] as any[], currentMods: null, rootMods: null });
+        }
         return forkJoin({
           detailItem: of(detailItem),
           children: loadPagesWithSourceFallback(
             code => isInConvolute
               ? this.solr.getConvolutePages(rootPid, code)
-              : this.solr.getChildrenByModel(uuid, 'rels_ext_index.sort asc', null, false, [], [], {}, undefined, code),
+              : this.solr.getChildrenByModel(uuid, 'rels_ext_index.sort asc', null, false, [], [], {}, undefined, code).pipe(
+                  // A supplement of a monograph is read after the work's own pages
+                  // (#222). Supplements of a periodical volume are listed next to
+                  // its issues instead, so they stay as they are there.
+                  switchMap((children: any[]) => expandsSupplements(detailItem?.model)
+                    ? this.solr.expandSupplementPages(children, detailItem, code)
+                    : of(children)),
+                ),
             cdkCollection,
           ),
           currentMods: this.fetchMods(uuid, cdkCollection),

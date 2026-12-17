@@ -470,6 +470,8 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
     }
 
     if (this.viewer) {
+      // Leave selection mode while the viewer still exists (it re-enables mouse nav).
+      this.iiifViewerService.releaseViewer(this.viewer);
       // Detach the watermark's viewport handlers before the viewer goes away.
       this.osdViewer.set(null);
       this.viewer.destroy();
@@ -1414,6 +1416,10 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   }
 
   onText() {
+    // The text layer of a protected (DNNT) page must never be shown. Checked
+    // here too, not only on the button, so no other caller can bypass it.
+    if (!this.detailViewService.isActionAllowed('text')) return;
+
     if (this.currentImageRect && this.imagePid && this.viewer) {
       // Get image dimensions from the viewer
       const tiledImage = this.viewer?.world.getItemAt(0);
@@ -1437,6 +1443,8 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       // Fetch ALTO XML and extract text
       this.altoService.fetchAltoXml(this.imagePid).subscribe({
         next: (altoXml) => {
+          // The page may have changed (and its licence with it) while ALTO loaded.
+          if (!this.detailViewService.isActionAllowed('text')) return;
 
           const extractedText = this.altoService.getTextInBox(altoXml, box, imageWidth, imageHeight);
 
@@ -1505,6 +1513,7 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
       this.ttsService.stop();
       return;
     }
+    if (!this.detailViewService.isActionAllowed('text')) return;
     const region = this.iiifViewerService.getSelectedRegion();
     if (!region || !this.imagePid) return;
     this.ttsService.startReading(this.imagePid, this.detailViewService.document?.uuid, region);
@@ -1512,6 +1521,7 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   }
 
   onSelectionTranslate() {
+    if (!this.detailViewService.isActionAllowed('text')) return;
     const region = this.iiifViewerService.getSelectedRegion();
     if (!region || !this.imagePid) return;
     this.aiPanelService.showTranslation(this.imagePid, undefined, region);
@@ -1519,6 +1529,7 @@ export class IIIFViewer implements OnInit, OnDestroy, OnChanges, AfterViewInit {
   }
 
   onSelectionSummarize() {
+    if (!this.detailViewService.isActionAllowed('text')) return;
     const region = this.iiifViewerService.getSelectedRegion();
     if (!region || !this.imagePid) return;
     this.aiPanelService.showSummary(this.imagePid, region);

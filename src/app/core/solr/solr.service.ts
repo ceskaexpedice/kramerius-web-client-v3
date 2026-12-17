@@ -1375,6 +1375,44 @@ export class SolrService {
     );
   }
 
+  /**
+   * Replaces each supplement among a document's children with the supplement's
+   * pages, so they follow the document's own pages in binding order (#222).
+   *
+   * A supplement of a monograph has its own metadata record but is bound with
+   * the work: the legacy client reads its pages straight after the work's, the
+   * same way it reads the works of a convolute. Left as a child it was simply
+   * dropped by the viewer, which only shows `page` records.
+   *
+   * When there is a supplement, every page is stamped with the work it belongs
+   * to — the document itself or the supplement — exactly as `getConvolutePages`
+   * does, so the sidebar's "parts" tab lists both and lets the reader jump to
+   * the supplement. Without one the children come back untouched.
+   */
+  expandSupplementPages(children: any[] | null | undefined, parent: any, cdkCollection?: string | null): Observable<any[]> {
+    const safeChildren = children ?? [];
+    if (!safeChildren.some(child => child?.model === DocumentTypeEnum.supplement)) {
+      return of(safeChildren);
+    }
+    const sort = 'rels_ext_index.sort asc';
+    const stamp = (pages: any[], work: any) => pages.map(p => ({
+      ...p,
+      'convolute.part.pid': work?.pid,
+      'convolute.part.title': work?.['title.search'] ?? '',
+    }));
+    return forkJoin(
+      safeChildren.map(child =>
+        child?.model === DocumentTypeEnum.supplement
+          ? this.getChildrenByModel(child.pid, sort, null, false, [], [], {}, undefined, cdkCollection).pipe(
+              map((pages: any[]) => stamp((pages ?? []).filter(p => p?.model === DocumentTypeEnum.page), child)),
+              // An unreadable supplement must not blank out the work itself.
+              catchError(() => of([])),
+            )
+          : of(child?.model === DocumentTypeEnum.page ? stamp([child], parent) : [child])
+      )
+    ).pipe(map(groups => groups.flat()));
+  }
+
   getAudioTrackMp3Url(pid: string): string {
     return `${this.API_BASE_URL}items` + this.cdkSource.prefixedItemPath(pid, 'audio/mp3');
   }

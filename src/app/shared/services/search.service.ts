@@ -20,7 +20,7 @@ import {
 } from '../../modules/search-results-page/state/search.selectors';
 import { SearchDocument } from '../../modules/models/search-document';
 import { loadSearchResults } from '../../modules/search-results-page/state/search.actions';
-import { SolrOperators, SolrSortFields } from '../../core/solr/solr-helpers';
+import { SolrOperators, SolrSortDirections, SolrSortFields } from '../../core/solr/solr-helpers';
 import { SolrService } from '../../core/solr/solr.service';
 import { AdvancedSearchService } from './advanced-search.service';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -111,10 +111,36 @@ export class SearchService extends BaseFilterService {
     return this.solrService.getAutocompleteSuggestions(term);
   }
 
+  /**
+   * Sort the user last chose on each results tab ('all', 'map', …), so a tab
+   * switch neither carries one tab's sort into the other nor resets it (#211).
+   * Kept for the session; a new search starts every tab from its default.
+   */
+  private tabSorts = new Map<string, { sortBy: SolrSortFields; sortDirection: SolrSortDirections }>();
+
+  /** Remembers the current sort as the sort of `tab` (the tab being left). */
+  rememberTabSort(tab: string): void {
+    this.tabSorts.set(tab, { sortBy: this._sortBy(), sortDirection: this._sortDirection() });
+  }
+
+  /**
+   * The sort to use when entering `tab`: the one remembered for it, otherwise
+   * its default. The map defaults to relevance; the All tab to relevance for a
+   * query and to newest added without one (relevance means nothing then).
+   */
+  sortForTab(tab: string, query: string): { sortBy: SolrSortFields; sortDirection: SolrSortDirections } {
+    const remembered = this.tabSorts.get(tab);
+    if (remembered) return remembered;
+    const sortBy = tab === 'map' || query.trim().length > 0 ? SolrSortFields.relevance : SolrSortFields.createdAt;
+    return { sortBy, sortDirection: SolrSortDirections.desc };
+  }
+
   onSearch(term: string | null): void {
     const query = (term && term.length > 0) ? `${term}` : '';
     // reset page to 1
     this._page.set(1);
+    // A new query: each tab starts again from its default sort.
+    this.tabSorts.clear();
     if (query.length > 0) {
       this.setSortByToRelevance();
     } else {
@@ -132,17 +158,21 @@ export class SearchService extends BaseFilterService {
 
   onSuggestionSelected(suggestion: string): void {
     this._page.set(1);
+    this.tabSorts.clear();
     this.setSortByToRelevance();
     this._submittedTerm.set(suggestion);
     this.search(suggestion);
   }
 
+  // Both defaults are descending. Setting only the field kept the direction of
+  // the previous sort, so after "Abecedně" (asc) a new search sorted by
+  // relevance ascending: least relevant first.
   setSortByToRelevance() {
-    this._sortBy.set(SolrSortFields.relevance);
+    this.setSort(SolrSortFields.relevance, SolrSortDirections.desc);
   }
 
   setSortByCreated() {
-    this._sortBy.set(SolrSortFields.createdAt);
+    this.setSort(SolrSortFields.createdAt, SolrSortDirections.desc);
   }
 
   constructor(

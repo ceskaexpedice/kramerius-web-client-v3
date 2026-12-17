@@ -13,7 +13,8 @@
               aria-haspopup="dialog"
               [attr.aria-expanded]="showCalendarPopup()"
               aria-controls="date-navigator-calendar-popup"
-              [attr.aria-label]="'open-calendar--arialabel' | translate">
+              [attr.aria-label]="'open-calendar--arialabel' | translate"
+              [appCdkTooltip]="'open-calendar--arialabel' | translate" [tooltipPosition]="'bottom'">
         {{ value }}@if (issueTypeCode) {<span class="issue-type">&nbsp;·&nbsp;{{ issueTypeCode + '-issue' | translate }}</span>}
       </button>
     } @else {
